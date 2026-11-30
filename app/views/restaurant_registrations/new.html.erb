@@ -1,0 +1,58 @@
+
+<h1>Register Your Restaurant</h1>
+
+<%= form_with model: @restaurant, url: restaurant_registration_path do |restaurant_form| %>
+
+  <h2>Restaurant Details</h2>
+
+  <div>
+    <%= restaurant_form.label :name, "Restaurant Name" %>
+    <%= restaurant_form.text_field :name, required: true %>
+  </div>
+
+  <div>
+    <%= restaurant_form.label :email, "Restaurant Email" %>
+    <%= restaurant_form.email_field :email, required: true %>
+  </div>
+
+  <div>
+    <%= restaurant_form.label :phone_number %>
+    <%= restaurant_form.telephone_field :phone_number %>
+  </div>
+
+  <div>
+    <%= restaurant_form.label :address %>
+    <%= restaurant_form.text_area :address %>
+  </div>
+
+  <h2>Owner Details</h2>
+
+  <%= fields_for :user, @owner do |owner_form| %>
+
+    <div>
+      <%= owner_form.label :name, "Owner Name" %>
+      <%= owner_form.text_field :name, required: true %>
+    </div>
+
+    <div>
+      <%= owner_form.label :email, "Owner Email" %>
+      <%= owner_form.email_field :email, required: true %>
+    </div>
+
+    <div>
+      <%= owner_form.label :password %>
+      <%= owner_form.password_field :password, required: true %>
+    </div>
+
+    <div>
+      <%= owner_form.label :password_confirmation %>
+      <%= owner_form.password_field :password_confirmation, required: true %>
+    </div>
+
+  <% end %>
+
+  <div>
+    <%= restaurant_form.submit "Register Restaurant" %>
+  </div>
+
+<% end %>
