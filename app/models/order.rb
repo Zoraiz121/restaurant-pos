@@ -12,21 +12,21 @@ class Order < ApplicationRecord
 # Ensure the order has a status.
 validates :status, presence: true
 
-  # Only allow predefined order statuses to maintain
-  # consistency throughout the order lifecycle.
+# Only allow predefined order statuses to maintain
+# consistency throughout the order lifecycle.
 validates :status,
           inclusion: {
-            in: %w[pending preparing ready completed cancelled]},
+            in: %w[pending preparing ready completed cancelled] },
             allow_blank: true # tells Rails to skip the inclusion check when the status is blank.
-          
+
 # Ensure the order total is present.
 validates :total_amount, presence: true
 
   # Ensure the order total is present and cannot be negative.
   validates :total_amount,
-            numericality: { greater_than_or_equal_to: 0},
+            numericality: { greater_than_or_equal_to: 0 },
             allow_nil: true
-        
+
   # Prevent staff members from creating orders
   # for restaurants they do not belong to.
   validate :user_belongs_to_same_restaurant
@@ -36,7 +36,6 @@ validates :total_amount, presence: true
   # Custom validation to ensure the staff member
   # belongs to the same restaurant as the order.
   def user_belongs_to_same_restaurant
-
     # Stop the validation if either association is missing.
     # The belongs_to validation will handle missing associations.
     return unless restaurant && user

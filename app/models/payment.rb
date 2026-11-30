@@ -36,7 +36,7 @@ class Payment < ApplicationRecord
   # so we know when the money was actually received.
   validate :completed_payment_must_have_paid_at
 
- # Automatically record when a payment is completed.
+  # Automatically record when a payment is completed.
   before_validation :set_paid_at_when_completed
 
   private
@@ -46,7 +46,7 @@ class Payment < ApplicationRecord
   def set_paid_at_when_completed
     self.paid_at = Time.current if status == "completed" && paid_at.blank?
   end
-    
+
   # Ensure the staff member recording the payment
   # belongs to the same restaurant as the order.
   def user_belongs_to_same_restaurant_as_order

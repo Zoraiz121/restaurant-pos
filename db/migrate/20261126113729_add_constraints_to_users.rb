@@ -5,6 +5,6 @@ class AddConstraintsToUsers < ActiveRecord::Migration[7.2]
     change_column_null :users, :email, false
     change_column_null :users, :encrypted_password, false
 
-    add_index :users, [:restaurant_id, :email], unique: true
+    add_index :users, [ :restaurant_id, :email ], unique: true
   end
 end

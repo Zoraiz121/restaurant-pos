@@ -6,7 +6,7 @@ class AddConstraintsToPermissionsAndRolePermissions < ActiveRecord::Migration[7.
     add_index :permissions, :name, unique: true
 
     add_index :role_permissions,
-              [:role_id, :permission_id],
+              [ :role_id, :permission_id ],
               unique: true
   end
 end

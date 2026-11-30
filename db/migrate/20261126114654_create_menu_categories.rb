@@ -9,6 +9,6 @@ class CreateMenuCategories < ActiveRecord::Migration[7.2]
       t.timestamps
     end
 
-    add_index :menu_categories, [:restaurant_id, :name], unique: true
+    add_index :menu_categories, [ :restaurant_id, :name ], unique: true
   end
 end
