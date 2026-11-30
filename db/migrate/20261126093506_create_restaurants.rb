@@ -7,6 +7,6 @@ class CreateRestaurants < ActiveRecord::Migration[7.2]
       t.timestamps
     end
 
-    add_index :restaurants, :email, unique: true  
+    add_index :restaurants, :email, unique: true
   end
 end

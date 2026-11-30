@@ -6,6 +6,6 @@ class CreateRolePermissions < ActiveRecord::Migration[7.2]
 
       t.timestamps
     end
-    add_index :role_permissions, [:role_id, :permission_id], unique: true
+    add_index :role_permissions, [ :role_id, :permission_id ], unique: true
   end
 end
