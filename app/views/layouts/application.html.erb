@@ -13,19 +13,35 @@
     <link rel="icon" href="/icon.png" type="image/png">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
+
     <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
 
   <body>
-  <% if notice.present? %>
-    <p class="notice"><%= notice %></p>
-  <% end %>
+    <% if notice.present? %>
+      <p class="notice"><%= notice %></p>
+    <% end %>
 
-  <% if alert.present? %>
-    <p class="alert"><%= alert %></p>
-  <% end %>
+    <% if alert.present? %>
+      <p class="alert"><%= alert %></p>
+    <% end %>
 
-  <%= yield %>
-</body>
+    <nav>
+      <% if user_signed_in? %>
+        <span>Welcome, <%= current_user.name %></span>
+
+        <%= button_to "Sign out",
+                      destroy_user_session_path,
+                      method: :delete %>
+      <% else %>
+        <%= link_to "Sign in", new_user_session_path %>
+
+        <%= link_to "Register Restaurant",
+                    new_restaurant_registration_path %>
+      <% end %>
+    </nav>
+
+    <%= yield %>
+  </body>
 </html>

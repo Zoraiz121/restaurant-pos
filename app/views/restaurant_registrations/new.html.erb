@@ -1,6 +1,22 @@
 
 <h1>Register Your Restaurant</h1>
 
+<% if @restaurant.errors.any? || @owner.errors.any? %>
+  <div>
+    <h3>Registration could not be completed:</h3>
+
+    <ul>
+      <% @restaurant.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+
+      <% @owner.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>
+
 <%= form_with model: @restaurant, url: restaurant_registration_path do |restaurant_form| %>
 
   <h2>Restaurant Details</h2>
