@@ -23,4 +23,5 @@ Rails.application.routes.draw do
   # root "posts#index"
 
   resources :staff, only: [ :index, :new, :create ]
+  resources :menu_categories
 end
