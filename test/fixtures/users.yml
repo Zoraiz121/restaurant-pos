@@ -1,11 +1,27 @@
-# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+owner_a:
+  restaurant: restaurant_a
+  role: owner
+  name: Test Owner A
+  email: owner_a@example.com
+  encrypted_password: <%= Devise::Encryptor.digest(User, "Password123!") %>
 
-# This model initially had no columns defined. If you add columns to the
-# model remove the "{}" from the fixture names and add the columns immediately
-# below each fixture, per the syntax in the comments below
-#
-one: {}
-# column: value
-#
-two: {}
-# column: value
+manager_a:
+  restaurant: restaurant_a
+  role: manager
+  name: Test Manager A
+  email: manager_a@example.com
+  encrypted_password: <%= Devise::Encryptor.digest(User, "Password123!") %>
+
+staff_a:
+  restaurant: restaurant_a
+  role: staff
+  name: Test Staff A
+  email: staff_a@example.com
+  encrypted_password: <%= Devise::Encryptor.digest(User, "Password123!") %>
+
+owner_b:
+  restaurant: restaurant_b
+  role: owner
+  name: Test Owner B
+  email: owner_b@example.com
+  encrypted_password: <%= Devise::Encryptor.digest(User, "Password123!") %>

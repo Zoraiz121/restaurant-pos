@@ -1,0 +1,34 @@
+<h1><%= @menu_item.name %></h1>
+
+<p>
+  <strong>Restaurant:</strong>
+  <%= current_user.restaurant.name %>
+</p>
+
+<p>
+  <strong>Category:</strong>
+  <%= @menu_category.name %>
+</p>
+
+<p>
+  <strong>Description:</strong>
+  <%= @menu_item.description.presence || "No description provided." %>
+</p>
+
+<p>
+  <strong>Price:</strong>
+  <%= number_with_precision(@menu_item.price, precision: 2) %>
+</p>
+
+<p>
+  <strong>Availability:</strong>
+  <%= @menu_item.availability_status.humanize %>
+</p>
+
+<% if policy(@menu_item).edit? %>
+  <%= link_to "Edit Menu Item",
+              edit_menu_category_menu_item_path(@menu_category, @menu_item) %>
+<% end %>
+
+<%= link_to "Back to Menu Items",
+            menu_category_menu_items_path(@menu_category) %>

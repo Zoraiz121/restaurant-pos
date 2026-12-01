@@ -1,11 +1,19 @@
-# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+chicken_burger:
+  menu_category: burgers
+  name: Chicken Burger
+  description: Grilled chicken burger
+  price: 500.00
+  availability_status: available
 
-# This model initially had no columns defined. If you add columns to the
-# model remove the "{}" from the fixture names and add the columns immediately
-# below each fixture, per the syntax in the comments below
-#
-one: {}
-# column: value
-#
-two: {}
-# column: value
+cheese_pizza:
+  menu_category: pizza
+  name: Cheese Pizza
+  description: Classic cheese pizza
+  price: 1000.00
+  availability_status: available
+
+unprotected_item:
+  menu_category: burgers
+  name: Beef Burger
+  price: 700.00
+  availability_status: unavailable

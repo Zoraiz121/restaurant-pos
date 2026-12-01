@@ -1,0 +1,13 @@
+<h1>New Menu Item</h1>
+
+<p>
+  <strong>Category:</strong>
+  <%= @menu_category.name %>
+</p>
+
+<%= render "form",
+           menu_category: @menu_category,
+           menu_item: @menu_item %>
+
+<%= link_to "Back to Menu Items",
+            menu_category_menu_items_path(@menu_category) %>

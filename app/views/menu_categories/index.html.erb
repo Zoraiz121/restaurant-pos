@@ -1,6 +1,9 @@
 <h1>Menu Categories</h1>
 
-<p>Restaurant: <%= current_user.restaurant.name %></p>
+<p>
+  <strong>Restaurant:</strong>
+  <%= current_user.restaurant.name %>
+</p>
 
 <% if policy(current_user.restaurant.menu_categories.build).new? %>
   <%= link_to "Add Menu Category", new_menu_category_path %>
@@ -21,6 +24,7 @@
         <tr>
           <td><%= category.name %></td>
           <td><%= category.description %></td>
+
           <td>
             <% if policy(category).show? %>
               <%= link_to "View", menu_category_path(category) %>
@@ -28,6 +32,11 @@
 
             <% if policy(category).edit? %>
               <%= link_to "Edit", edit_menu_category_path(category) %>
+            <% end %>
+
+            <% if policy(MenuItem).index? %>
+              <%= link_to "Manage Items",
+                          menu_category_menu_items_path(category) %>
             <% end %>
 
             <% if policy(category).destroy? %>
