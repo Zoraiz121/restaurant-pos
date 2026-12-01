@@ -17,6 +17,12 @@ Rails.application.routes.draw do
 
   devise_for :users
 
+  get "dashboard", to: "dashboard#index", as: :dashboard
+
+  authenticated :user do
+    root "dashboard#index", as: :authenticated_root
+  end
+
   root "restaurant_registrations#new"
 
   # Defines the root path route ("/")
