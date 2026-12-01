@@ -1,5 +1,6 @@
 
 class RestaurantRegistrationsController < ApplicationController
+before_action :redirect_authenticated_user
   def new
     @restaurant = Restaurant.new
     @owner = User.new
@@ -45,4 +46,12 @@ class RestaurantRegistrationsController < ApplicationController
       :password_confirmation
     )
   end
+
+  def redirect_authenticated_user
+  return unless user_signed_in?
+
+  redirect_to dashboard_path,
+              alert: "You are already signed in.",
+              status: :see_other
+end
 end

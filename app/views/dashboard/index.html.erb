@@ -1,0 +1,36 @@
+<h1>Dashboard</h1>
+
+<p>
+  <strong>Welcome:</strong>
+  <%= current_user.name %>
+</p>
+
+<p>
+  <strong>Restaurant:</strong>
+  <%= @restaurant.name %>
+</p>
+
+<p>
+  <strong>Role:</strong>
+  <%= current_user.role.name %>
+</p>
+
+<hr>
+
+<h2>Quick Navigation</h2>
+
+<p>Manage your restaurant operations from here.</p>
+
+<ul>
+  <% if policy(User).index? %>
+    <li>
+      <%= link_to "Manage Staff", staff_index_path %>
+    </li>
+  <% end %>
+
+  <% if policy(MenuCategory).index? %>
+    <li>
+      <%= link_to "Manage Menu", menu_categories_path %>
+    </li>
+  <% end %>
+</ul>

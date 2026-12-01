@@ -1,0 +1,30 @@
+<%= form_with model: menu_category do |form| %>
+  <% if menu_category.errors.any? %>
+    <div>
+      <h2>
+        <%= pluralize(menu_category.errors.count, "error") %>
+        prevented this category from being saved:
+      </h2>
+
+      <ul>
+        <% menu_category.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div>
+    <%= form.label :name %>
+    <%= form.text_field :name, required: true %>
+  </div>
+
+  <div>
+    <%= form.label :description %>
+    <%= form.text_area :description, rows: 4 %>
+  </div>
+
+  <div>
+    <%= form.submit %>
+  </div>
+<% end %>

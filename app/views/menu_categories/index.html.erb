@@ -1,0 +1,46 @@
+<h1>Menu Categories</h1>
+
+<p>Restaurant: <%= current_user.restaurant.name %></p>
+
+<% if policy(current_user.restaurant.menu_categories.build).new? %>
+  <%= link_to "Add Menu Category", new_menu_category_path %>
+<% end %>
+
+<% if @menu_categories.any? %>
+  <table>
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Description</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <% @menu_categories.each do |category| %>
+        <tr>
+          <td><%= category.name %></td>
+          <td><%= category.description %></td>
+          <td>
+            <% if policy(category).show? %>
+              <%= link_to "View", menu_category_path(category) %>
+            <% end %>
+
+            <% if policy(category).edit? %>
+              <%= link_to "Edit", edit_menu_category_path(category) %>
+            <% end %>
+
+            <% if policy(category).destroy? %>
+              <%= button_to "Delete",
+                            menu_category_path(category),
+                            method: :delete,
+                            form: { data: { turbo_confirm: "Are you sure?" } } %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% else %>
+  <p>No menu categories found.</p>
+<% end %>
