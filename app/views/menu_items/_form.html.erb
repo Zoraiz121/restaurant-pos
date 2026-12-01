@@ -1,0 +1,44 @@
+<%= form_with model: [menu_category, menu_item] do |form| %>
+  <% if menu_item.errors.any? %>
+    <div>
+      <h2>
+        <%= pluralize(menu_item.errors.count, "error") %>
+        prevented this menu item from being saved:
+      </h2>
+
+      <ul>
+        <% menu_item.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div>
+    <%= form.label :name %>
+    <%= form.text_field :name, required: true %>
+  </div>
+
+  <div>
+    <%= form.label :description %>
+    <%= form.text_area :description, rows: 4 %>
+  </div>
+
+  <div>
+    <%= form.label :price %>
+    <%= form.number_field :price, min: 0, step: 0.01, required: true %>
+  </div>
+
+  <div>
+    <%= form.label :availability_status %>
+    <%= form.select :availability_status, [
+      ["Available", "available"],
+      ["Unavailable", "unavailable"],
+      ["Temporarily Unavailable", "temporarily_unavailable"]
+    ] %>
+  </div>
+
+  <div>
+    <%= form.submit %>
+  </div>
+<% end %>

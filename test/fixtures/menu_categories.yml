@@ -1,11 +1,13 @@
-# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+burgers:
+  restaurant: restaurant_a
+  name: Burgers
+  description: Burger menu category
 
-# This model initially had no columns defined. If you add columns to the
-# model remove the "{}" from the fixture names and add the columns immediately
-# below each fixture, per the syntax in the comments below
-#
-one: {}
-# column: value
-#
-two: {}
-# column: value
+pizza:
+  restaurant: restaurant_b
+  name: Pizza
+  description: Pizza menu category
+
+empty_category:
+  restaurant: restaurant_a
+  name: Desserts

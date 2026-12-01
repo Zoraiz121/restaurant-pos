@@ -35,7 +35,7 @@ class MenuCategoriesController < ApplicationController
     authorize @menu_category
 
     if @menu_category.update(menu_category_params)
-      redirect_to menu_categories_path, notice: "Menu category updated successfully."
+      redirect_to menu_categories_path, notice: "Menu category updated successfully.", status: :see_other
     else
       render :edit, status: :unprocessable_entity
     end

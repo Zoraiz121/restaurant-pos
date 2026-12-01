@@ -1,0 +1,64 @@
+<h1>Menu Items</h1>
+
+<p>
+  <strong>Restaurant:</strong>
+  <%= current_user.restaurant.name %>
+</p>
+
+<p>
+  <strong>Category:</strong>
+  <%= @menu_category.name %>
+</p>
+
+<% if policy(@menu_category.menu_items.build).new? %>
+  <%= link_to "Add Menu Item",
+              new_menu_category_menu_item_path(@menu_category) %>
+<% end %>
+
+<% if @menu_items.any? %>
+  <table>
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Description</th>
+        <th>Price</th>
+        <th>Availability</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <% @menu_items.each do |menu_item| %>
+        <tr>
+          <td><%= menu_item.name %></td>
+          <td><%= menu_item.description %></td>
+          <td><%= number_with_precision(menu_item.price, precision: 2) %></td>
+          <td><%= menu_item.availability_status.humanize %></td>
+
+          <td>
+            <% if policy(menu_item).show? %>
+              <%= link_to "View",
+                          menu_category_menu_item_path(@menu_category, menu_item) %>
+            <% end %>
+
+            <% if policy(menu_item).edit? %>
+              <%= link_to "Edit",
+                          edit_menu_category_menu_item_path(@menu_category, menu_item) %>
+            <% end %>
+
+            <% if policy(menu_item).destroy? %>
+              <%= button_to "Delete",
+                            menu_category_menu_item_path(@menu_category, menu_item),
+                            method: :delete,
+                            form: { data: { turbo_confirm: "Are you sure?" } } %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% else %>
+  <p>No menu items found.</p>
+<% end %>
+
+<%= link_to "Back to Menu Categories", menu_categories_path %>
