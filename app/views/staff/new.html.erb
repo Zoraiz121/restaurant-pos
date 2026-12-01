@@ -1,0 +1,51 @@
+<h1>Add Staff Member</h1>
+
+<p>Restaurant: <%= current_user.restaurant.name %></p>
+
+<% if @staff_member.errors.any? %>
+  <div>
+    <h3>Please correct the following errors:</h3>
+
+    <ul>
+      <% @staff_member.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>
+
+<%= form_with model: @staff_member, url: staff_index_path, method: :post do |form| %>
+  <div>
+    <%= form.label :name %>
+    <%= form.text_field :name, required: true %>
+  </div>
+
+  <div>
+    <%= form.label :email %>
+    <%= form.email_field :email, required: true %>
+  </div>
+
+  <div>
+    <%= form.label :role_id, "Role" %>
+    <%= form.collection_select :role_id, @roles, :id, :name,
+        { prompt: "Select a role" }, { required: true } %>
+  </div>
+
+  <div>
+    <%= form.label :password %>
+    <%= form.password_field :password, required: true,
+        autocomplete: "new-password" %>
+  </div>
+
+  <div>
+    <%= form.label :password_confirmation %>
+    <%= form.password_field :password_confirmation, required: true,
+        autocomplete: "new-password" %>
+  </div>
+
+  <div>
+    <%= form.submit "Create Staff Member" %>
+  </div>
+<% end %>
+
+<%= link_to "Back to Staff Management", staff_index_path %>
