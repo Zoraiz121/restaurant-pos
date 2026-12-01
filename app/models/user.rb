@@ -6,4 +6,10 @@ class User < ApplicationRecord
 
   has_many :orders
   has_many :payments
+
+  # Checks whether the user's assigned role has the requested permission.
+  # Using exists? avoids loading the entire permissions collection.
+  def has_permission?(permission_name)
+    role.permissions.exists?(name: permission_name.to_s)
+  end
 end

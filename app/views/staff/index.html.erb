@@ -1,0 +1,27 @@
+<h1>Staff Management</h1>
+
+<p>Restaurant: <%= current_user.restaurant.name %></p>
+
+<% if policy(User).new? %>
+  <%= link_to "Add Staff Member", new_staff_path %>
+<% end %>
+
+<table>
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Email</th>
+      <th>Role</th>
+    </tr>
+  </thead>
+
+  <tbody>
+    <% @staff_members.each do |staff_member| %>
+      <tr>
+        <td><%= staff_member.name %></td>
+        <td><%= staff_member.email %></td>
+        <td><%= staff_member.role.name %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
