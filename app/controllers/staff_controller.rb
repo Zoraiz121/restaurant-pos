@@ -1,6 +1,6 @@
 class StaffController < ApplicationController
   before_action :authenticate_user!
-  before_action :load_staff_roles, only: [:new, :create]
+  before_action :load_staff_roles, only: [ :new, :create ]
 
   def index
     authorize User

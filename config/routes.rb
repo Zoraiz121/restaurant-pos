@@ -22,5 +22,5 @@ Rails.application.routes.draw do
   # Defines the root path route ("/")
   # root "posts#index"
 
-  resources :staff, only: [:index, :new, :create]
+  resources :staff, only: [ :index, :new, :create ]
 end
