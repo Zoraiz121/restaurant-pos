@@ -20,6 +20,22 @@
   <%= @order.created_at.strftime("%d %b %Y, %I:%M %p") %>
 </p>
 
+<% if policy(@order).update_status? && @order.allowed_next_statuses.any? %>
+  <h3>Update Order Status</h3>
+
+  <%= form_with model: @order,
+                url: update_status_order_path(@order),
+                method: :patch do |form| %>
+
+    <%= form.label :status, "New Status" %>
+
+    <%= form.select :status,
+          @order.allowed_next_statuses.map { |status| [status.humanize, status] } %>
+
+    <%= form.submit "Update Status" %>
+  <% end %>
+<% end %>
+
 <h2>Order Items</h2>
 
 <table>

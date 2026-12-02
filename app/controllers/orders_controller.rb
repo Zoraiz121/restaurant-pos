@@ -1,6 +1,6 @@
 class OrdersController < ApplicationController
   before_action :authenticate_user!
-  before_action :set_order, only: :show
+  before_action :set_order, only: [ :show, :update_status ]
 
   def index
     authorize Order
@@ -44,6 +44,23 @@ class OrdersController < ApplicationController
 
     render :new, status: :unprocessable_entity
   end
+
+  def update_status
+  authorize @order
+
+  requested_status = params[:order][:status]
+
+  if @order.allowed_next_statuses.include?(requested_status) &&
+      @order.update(status: requested_status)
+    redirect_to order_path(@order),
+      notice: "Order status updated successfully.",
+      status: :see_other
+  else
+    redirect_to order_path(@order),
+      alert: "Invalid order status change.",
+      status: :see_other
+  end
+end
 
   private
 
