@@ -1,0 +1,45 @@
+<h1>Orders</h1>
+
+<p>Restaurant: <%= current_user.restaurant.name %></p>
+
+<% if policy(current_user.restaurant.orders.build).create? %>
+  <%= link_to "Create Order", new_order_path %>
+<% end %>
+
+<% if @orders.any? %>
+  <table>
+    <thead>
+      <tr>
+        <th>Order ID</th>
+        <th>Created By</th>
+        <th>Status</th>
+        <th>Total Amount</th>
+        <th>Created At</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <% @orders.each do |order| %>
+        <tr>
+          <td>#<%= order.id %></td>
+          <td><%= order.user.name %></td>
+          <td><%= order.status.humanize %></td>
+          <td>
+            <%= number_with_precision(order.total_amount, precision: 2) %>
+          </td>
+          <td>
+            <%= order.created_at.strftime("%d %b %Y, %I:%M %p") %>
+          </td>
+          <td>
+            <% if policy(order).show? %>
+              <%= link_to "View", order_path(order) %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% else %>
+  <p>No orders found.</p>
+<% end %>

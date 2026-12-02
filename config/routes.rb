@@ -32,4 +32,6 @@ Rails.application.routes.draw do
   resources :menu_categories do
    resources :menu_items
   end
+
+  resources :orders, only: [ :index, :show, :new, :create ]
 end

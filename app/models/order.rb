@@ -2,49 +2,87 @@ class Order < ApplicationRecord
   belongs_to :restaurant
   belongs_to :user
 
-  # Delete associated order items when an order is deleted.
   has_many :order_items, dependent: :destroy
-
-  # Prevent order deletion when payment records exist
-  # to preserve financial transaction history.
   has_many :payments, dependent: :restrict_with_error
 
-# Ensure the order has a status.
-validates :status, presence: true
+  validates :status, presence: true
+  validates :status, inclusion: {
+    in: %w[pending preparing ready completed cancelled]
+  }, allow_blank: true
 
-# Only allow predefined order statuses to maintain
-# consistency throughout the order lifecycle.
-validates :status,
-          inclusion: {
-            in: %w[pending preparing ready completed cancelled] },
-            allow_blank: true # tells Rails to skip the inclusion check when the status is blank.
+  validates :total_amount, presence: true
+  validates :total_amount, numericality: {
+    greater_than_or_equal_to: 0
+  }, allow_nil: true
 
-# Ensure the order total is present.
-validates :total_amount, presence: true
-
-  # Ensure the order total is present and cannot be negative.
-  validates :total_amount,
-            numericality: { greater_than_or_equal_to: 0 },
-            allow_nil: true
-
-  # Prevent staff members from creating orders
-  # for restaurants they do not belong to.
   validate :user_belongs_to_same_restaurant
+
+  # custom method
+
+  def create_with_items!(items)
+    unless new_record?
+      errors.add(:base, "Order has already been created")
+      raise ActiveRecord::RecordInvalid.new(self)
+    end
+
+    if items.blank?
+      errors.add(:base, "Order must contain at least one item")
+      raise ActiveRecord::RecordInvalid.new(self)
+    end
+
+    self.status = "pending"
+    self.total_amount = 0
+
+    Order.transaction(requires_new: true) do
+      items.each do |item|
+        menu_item = restaurant.menu_items
+          .where(availability_status: "available")
+          .find_by(id: item[:menu_item_id])
+
+        unless menu_item
+          errors.add(:base, "Menu item is invalid or unavailable")
+          raise ActiveRecord::RecordInvalid.new(self)
+        end
+
+        quantity = item[:quantity].to_s
+
+        unless quantity.match?(/\A[1-9]\d*\z/) &&
+            quantity.to_i <= 2_147_483_647
+          errors.add(:base, "Quantity must be a valid positive integer")
+          raise ActiveRecord::RecordInvalid.new(self)
+        end
+
+        quantity = quantity.to_i
+        line_total = menu_item.price * quantity
+
+        if total_amount + line_total > BigDecimal("99999999.99")
+          errors.add(:base, "Order amount exceeds the allowed limit")
+          raise ActiveRecord::RecordInvalid.new(self)
+        end
+
+        order_items.build(
+          menu_item: menu_item,
+          item_name: menu_item.name,
+          unit_price: menu_item.price,
+          quantity: quantity,
+          line_total: line_total
+        )
+
+        self.total_amount += line_total
+      end
+
+      save!
+    end
+
+    self
+  end
 
   private
 
-  # Custom validation to ensure the staff member
-  # belongs to the same restaurant as the order.
   def user_belongs_to_same_restaurant
-    # Stop the validation if either association is missing.
-    # The belongs_to validation will handle missing associations.
     return unless restaurant && user
 
-    # Compare the restaurant ID of the staff member
-    # with the restaurant ID assigned to the order.
     unless user.restaurant_id == restaurant_id
-
-      # Add a validation error if the IDs don't match.
       errors.add(:user, "must belong to the same restaurant")
     end
   end
