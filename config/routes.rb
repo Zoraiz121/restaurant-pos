@@ -33,5 +33,11 @@ Rails.application.routes.draw do
    resources :menu_items
   end
 
-  resources :orders, only: [ :index, :show, :new, :create ]
+  resources :orders, only: [ :index, :show, :new, :create ] do
+    patch :update_status, on: :member
+
+    resources :payments, only: [ :create ]
+  end
+
+  resources :reports, only: :index
 end

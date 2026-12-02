@@ -1,4 +1,12 @@
 class Order < ApplicationRecord
+  STATUS_TRANSITIONS = {
+  "pending" => %w[preparing cancelled].freeze,
+  "preparing" => %w[ready].freeze,
+  "ready" => %w[completed].freeze,
+  "completed" => [].freeze,
+  "cancelled" => [].freeze
+  }.freeze
+
   belongs_to :restaurant
   belongs_to :user
 
@@ -75,6 +83,10 @@ class Order < ApplicationRecord
     end
 
     self
+  end
+
+  def allowed_next_statuses
+    STATUS_TRANSITIONS.fetch(status, [])
   end
 
   private
