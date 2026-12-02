@@ -1,0 +1,57 @@
+<h1>Daily Reports</h1>
+
+<p>
+  <strong>Restaurant:</strong>
+  <%= current_user.restaurant.name %>
+</p>
+
+<%= form_with url: reports_path, method: :get do |form| %>
+  <%= form.label :date, "Select Date" %>
+
+  <%= form.date_field :date, value: @selected_date %>
+
+  <%= form.submit "View Report" %>
+<% end %>
+
+<hr>
+
+<h2>Daily Summary</h2>
+
+<p>
+  <strong>Report Date:</strong>
+  <%= @selected_date.strftime("%d %B %Y") %>
+</p>
+
+<p>
+  <strong>Total Orders:</strong>
+  <%= @total_orders %>
+</p>
+
+<p>
+  <strong>Total Recorded Revenue:</strong>
+  <%= number_with_precision(@total_revenue, precision: 2) %>
+</p>
+
+<h2>Orders by Status</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Status</th>
+      <th>Total Orders</th>
+    </tr>
+  </thead>
+
+  <tbody>
+    <% Order::STATUS_TRANSITIONS.keys.each do |status| %>
+      <tr>
+        <td><%= status.humanize %></td>
+        <td><%= @orders_by_status.fetch(status, 0) %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+
+<p>Reporting time zone: <%= Time.zone.name %></p>
+
+<%= link_to "Back to Dashboard", dashboard_path %>
