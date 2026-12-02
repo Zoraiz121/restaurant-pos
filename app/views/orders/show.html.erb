@@ -74,4 +74,65 @@
   <%= @order.notes.presence || "No notes" %>
 </p>
 
+<hr>
+
+<h3>Payment Details</h3>
+
+<% completed_payment = @order.payments.find_by(status: "completed") %>
+
+<% if completed_payment %>
+  <p>
+    <strong>Payment Status:</strong> Paid
+  </p>
+
+  <p>
+    <strong>Amount Paid:</strong>
+    <%= number_with_precision(completed_payment.amount, precision: 2) %>
+  </p>
+
+  <p>
+    <strong>Payment Method:</strong>
+    <%= completed_payment.payment_method.humanize %>
+  </p>
+
+  <p>
+    <strong>Recorded By:</strong>
+    <%= completed_payment.user.name %>
+  </p>
+
+  <p>
+    <strong>Paid At:</strong>
+    <%= completed_payment.paid_at&.strftime("%d %b %Y, %I:%M %p") %>
+  </p>
+
+<% else %>
+  <p>
+    <strong>Payment Status:</strong> Unpaid
+  </p>
+
+  <% if @order.status == "completed" %>
+    <% if policy(Payment.new(order: @order)).create? %>
+      <h3>Record Payment</h3>
+
+      <p>
+        <strong>Amount Payable:</strong>
+        <%= number_with_precision(@order.total_amount, precision: 2) %>
+      </p>
+
+      <%= form_with scope: :payment,
+                    url: order_payments_path(@order),
+                    method: :post do |form| %>
+
+        <%= form.label :payment_method %>
+
+        <%= form.select :payment_method,
+              [["Cash", "cash"], ["Card", "card"]] %>
+
+        <%= form.submit "Record Payment" %>
+      <% end %>
+    <% end %>
+  <% else %>
+    <p>Payments can only be recorded for completed orders.</p>
+  <% end %>
+<% end %>
 <%= link_to "Back to Orders", orders_path %>
