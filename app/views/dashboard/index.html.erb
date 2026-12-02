@@ -33,4 +33,10 @@
       <%= link_to "Manage Menu", menu_categories_path %>
     </li>
   <% end %>
+
+  <% if policy(Order).index? %>
+    <li>
+      <%= link_to "Manage Orders", orders_path %>
+    </li>
+  <% end %>
 </ul>

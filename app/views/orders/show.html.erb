@@ -1,0 +1,61 @@
+<h1>Order #<%= @order.id %></h1>
+
+<p>
+  <strong>Restaurant:</strong>
+  <%= @order.restaurant.name %>
+</p>
+
+<p>
+  <strong>Created By:</strong>
+  <%= @order.user.name %>
+</p>
+
+<p>
+  <strong>Status:</strong>
+  <%= @order.status.humanize %>
+</p>
+
+<p>
+  <strong>Created At:</strong>
+  <%= @order.created_at.strftime("%d %b %Y, %I:%M %p") %>
+</p>
+
+<h2>Order Items</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Item</th>
+      <th>Unit Price</th>
+      <th>Quantity</th>
+      <th>Line Total</th>
+    </tr>
+  </thead>
+
+  <tbody>
+    <% @order.order_items.each do |item| %>
+      <tr>
+        <td><%= item.item_name %></td>
+        <td>
+          <%= number_with_precision(item.unit_price, precision: 2) %>
+        </td>
+        <td><%= item.quantity %></td>
+        <td>
+          <%= number_with_precision(item.line_total, precision: 2) %>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+
+<h3>
+  Total Amount:
+  <%= number_with_precision(@order.total_amount, precision: 2) %>
+</h3>
+
+<p>
+  <strong>Notes:</strong>
+  <%= @order.notes.presence || "No notes" %>
+</p>
+
+<%= link_to "Back to Orders", orders_path %>

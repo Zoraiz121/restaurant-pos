@@ -1,0 +1,66 @@
+<h1>Create Order</h1>
+
+<p>Restaurant: <%= current_user.restaurant.name %></p>
+
+<% if @order.errors.any? %>
+  <div>
+    <h3>Unable to create order:</h3>
+
+    <ul>
+      <% @order.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>
+
+<% if @menu_items.any? %>
+  <%= form_with model: @order, url: orders_path do |form| %>
+    <h2>Select Menu Items</h2>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th>Category</th>
+          <th>Price</th>
+          <th>Quantity</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <% @menu_items.each do |menu_item| %>
+          <tr>
+            <td><%= menu_item.name %></td>
+            <td><%= menu_item.menu_category.name %></td>
+            <td>
+              <%= number_with_precision(menu_item.price, precision: 2) %>
+            </td>
+            <td>
+              <%= hidden_field_tag "order[items][][menu_item_id]",
+                menu_item.id, id: nil %>
+
+              <%= number_field_tag "order[items][][quantity]",
+                0, min: 0, step: 1,
+                id: "quantity_#{menu_item.id}",
+                aria: { label: "Quantity for #{menu_item.name}" } %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+
+    <div>
+      <%= form.label :notes %>
+      <%= form.text_area :notes %>
+    </div>
+
+    <div>
+      <%= form.submit "Create Order" %>
+    </div>
+  <% end %>
+<% else %>
+  <p>No available menu items found.</p>
+<% end %>
+
+<%= link_to "Back to Orders", orders_path %>

@@ -1,7 +1,61 @@
+# Owner permissions
+
 owner_manage_menu:
   role: owner
   permission: manage_menu
 
+owner_manage_staff:
+  role: owner
+  permission: manage_staff
+
+owner_create_orders:
+  role: owner
+  permission: create_orders
+
+owner_update_order_status:
+  role: owner
+  permission: update_order_status
+
+owner_record_payments:
+  role: owner
+  permission: record_payments
+
+owner_view_reports:
+  role: owner
+  permission: view_reports
+
+# Manager permissions
+
 manager_manage_menu:
   role: manager
   permission: manage_menu
+
+manager_create_orders:
+  role: manager
+  permission: create_orders
+
+manager_update_order_status:
+  role: manager
+  permission: update_order_status
+
+manager_record_payments:
+  role: manager
+  permission: record_payments
+
+manager_view_reports:
+  role: manager
+  permission: view_reports
+
+# Staff permissions
+
+staff_create_orders:
+  role: staff
+  permission: create_orders
+
+staff_update_order_status:
+  role: staff
+  permission: update_order_status
+
+staff_record_payments:
+  role: staff
+  permission: record_payments

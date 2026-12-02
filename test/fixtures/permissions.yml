@@ -1,2 +1,17 @@
 manage_menu:
   name: manage_menu
+
+manage_staff:
+  name: manage_staff
+
+create_orders:
+  name: create_orders
+
+update_order_status:
+  name: update_order_status
+
+record_payments:
+  name: record_payments
+
+view_reports:
+  name: view_reports
