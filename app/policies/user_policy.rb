@@ -15,6 +15,24 @@ class UserPolicy < ApplicationPolicy
       allowed_staff_role?
   end
 
+  def edit?
+    has_permission?(:manage_staff) &&
+      same_restaurant? &&
+      allowed_staff_role?
+  end
+
+  def update?
+    edit?
+  end
+
+  def deactivate?
+   update?
+  end
+
+  def reactivate?
+   update?
+  end
+
   class Scope < ApplicationPolicy::Scope
     def resolve
       return scope.none unless user.has_permission?(:manage_staff)
