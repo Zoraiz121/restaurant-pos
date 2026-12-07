@@ -19,30 +19,63 @@
   </head>
 
   <body>
-    <% if notice.present? %>
-      <p class="notice"><%= notice %></p>
+    <% if user_signed_in? %>
+      <div class="legacy-shell">
+        <nav class="legacy-nav">
+          <span>Welcome, <%= current_user.name %></span>
+          <%= link_to "Dashboard", dashboard_path %>
+
+          <%= button_to "Sign out",
+                        destroy_user_session_path,
+                        method: :delete,
+                        class: "btn btn-secondary" %>
+        </nav>
+
+        <% if notice.present? %>
+          <p class="notice alert-banner alert-banner--notice"><%= notice %></p>
+        <% end %>
+
+        <% if alert.present? %>
+          <p class="alert alert-banner alert-banner--error"><%= alert %></p>
+        <% end %>
+
+        <%= yield %>
+      </div>
+    <% else %>
+      <% wide_auth = controller_name == "restaurant_registrations" %>
+      <div class="auth-page">
+        <header class="auth-topbar">
+          <%= link_to root_path do %>
+            <%= render "shared/brand_mark" %>
+          <% end %>
+
+          <nav class="auth-topbar__actions">
+            <% if wide_auth %>
+              <span class="auth-topbar__text">Already have an account?</span>
+              <%= link_to "Sign in", new_user_session_path, class: "btn btn-secondary" %>
+            <% else %>
+              <span class="auth-topbar__text">New to Restaurant Ops?</span>
+              <%= link_to "Register Restaurant", new_restaurant_registration_path, class: "btn btn-secondary" %>
+            <% end %>
+          </nav>
+        </header>
+
+        <main class="auth-main">
+          <% if notice.present? || alert.present? %>
+            <div class="auth-flash <%= "auth-flash--wide" if wide_auth %>">
+              <% if notice.present? %>
+                <p class="notice alert-banner alert-banner--notice"><%= notice %></p>
+              <% end %>
+
+              <% if alert.present? %>
+                <p class="alert alert-banner alert-banner--error"><%= alert %></p>
+              <% end %>
+            </div>
+          <% end %>
+
+          <%= yield %>
+        </main>
+      </div>
     <% end %>
-
-    <% if alert.present? %>
-      <p class="alert"><%= alert %></p>
-    <% end %>
-
-    <nav>
-      <% if user_signed_in? %>
-        <span>Welcome, <%= current_user.name %></span>
-        <%= link_to "Dashboard", dashboard_path %>
-
-        <%= button_to "Sign out",
-                      destroy_user_session_path,
-                      method: :delete %>
-      <% else %>
-        <%= link_to "Sign in", new_user_session_path %>
-
-        <%= link_to "Register Restaurant",
-                    new_restaurant_registration_path %>
-      <% end %>
-    </nav>
-
-    <%= yield %>
   </body>
 </html>

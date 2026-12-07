@@ -71,7 +71,6 @@ end
   def load_menu_items
     @menu_items = current_user.restaurant.menu_items
       .includes(:menu_category)
-      .where(availability_status: "available")
       .order(:name)
   end
 

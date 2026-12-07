@@ -1,45 +1,73 @@
-<h1>Orders</h1>
+<% content_for :title, "Orders — Restaurant Ops" %>
 
-<p>Restaurant: <%= current_user.restaurant.name %></p>
+<div class="page-header">
+  <div>
+    <h1 class="page-header__title">Orders</h1>
+    <p class="page-header__subtitle"><%= current_user.restaurant.name %></p>
+  </div>
 
-<% if policy(current_user.restaurant.orders.build).create? %>
-  <%= link_to "Create Order", new_order_path %>
-<% end %>
+  <% if policy(current_user.restaurant.orders.build).create? %>
+    <div class="page-header__actions">
+      <%= link_to new_order_path, class: "btn btn-primary" do %>
+        <span aria-hidden="true">+</span>
+        <span>Create Order</span>
+      <% end %>
+    </div>
+  <% end %>
+</div>
 
 <% if @orders.any? %>
-  <table>
-    <thead>
-      <tr>
-        <th>Order ID</th>
-        <th>Created By</th>
-        <th>Status</th>
-        <th>Total Amount</th>
-        <th>Created At</th>
-        <th>Actions</th>
-      </tr>
-    </thead>
+  <div class="table-card">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Order ID</th>
+            <th>Created By</th>
+            <th>Status</th>
+            <th class="cell-numeric">Total Amount</th>
+            <th>Created At</th>
+            <th class="cell-actions">Actions</th>
+          </tr>
+        </thead>
 
-    <tbody>
-      <% @orders.each do |order| %>
-        <tr>
-          <td>#<%= order.id %></td>
-          <td><%= order.user.name %></td>
-          <td><%= order.status.humanize %></td>
-          <td>
-            <%= number_with_precision(order.total_amount, precision: 2) %>
-          </td>
-          <td>
-            <%= order.created_at.strftime("%d %b %Y, %I:%M %p") %>
-          </td>
-          <td>
-            <% if policy(order).show? %>
-              <%= link_to "View", order_path(order) %>
-            <% end %>
-          </td>
-        </tr>
-      <% end %>
-    </tbody>
-  </table>
+        <tbody>
+          <% @orders.each do |order| %>
+            <tr>
+              <td class="cell-primary">#<%= order.id %></td>
+              <td><%= order.user.name %></td>
+              <td>
+                <span class="badge <%= status_badge_class(order.status) %>">
+                  <%= order.status.humanize %>
+                </span>
+              </td>
+              <td class="cell-numeric">
+                <%= number_with_precision(order.total_amount, precision: 2) %>
+              </td>
+              <td>
+                <%= order.created_at.strftime("%d %b %Y, %I:%M %p") %>
+              </td>
+              <td class="cell-actions">
+                <div class="table-actions">
+                  <% if policy(order).show? %>
+                    <%= link_to "View",
+                                order_path(order),
+                                class: "btn btn-secondary btn-sm" %>
+                  <% end %>
+                </div>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
 <% else %>
-  <p>No orders found.</p>
+  <div class="empty-state">
+    <h2 class="empty-state__title">No orders yet</h2>
+    <p class="empty-state__text">Create a new customer order to start tracking preparation and payments.</p>
+    <% if policy(current_user.restaurant.orders.build).create? %>
+      <%= link_to "Create Order", new_order_path, class: "btn btn-primary" %>
+    <% end %>
+  </div>
 <% end %>

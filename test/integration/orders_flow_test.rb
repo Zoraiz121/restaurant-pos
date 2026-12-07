@@ -50,15 +50,64 @@ class OrdersFlowTest < ActionDispatch::IntegrationTest
     assert_select "form[action=?]", orders_path
   end
 
-  test "creation form displays only available restaurant menu items" do
+  test "creation form displays restaurant menu items and disables unavailable items" do
     sign_in @owner
 
     get new_order_path
 
     assert_response :success
+
+    # Available and unavailable restaurant items are visible.
     assert_includes response.body, @menu_item.name
-    refute_includes response.body, @unavailable_item.name
+    assert_includes response.body, @unavailable_item.name
+
+    # Other restaurants' menu items remain hidden.
     refute_includes response.body, @foreign_item.name
+
+    # Availability status column is displayed.
+    assert_select "th", text: "Availability Status"
+
+    # Available item quantity input is enabled.
+    assert_select "input#quantity_#{@menu_item.id}:not([disabled])",
+                  count: 1
+
+    # Unavailable item quantity input is disabled.
+    assert_select "input#quantity_#{@unavailable_item.id}[disabled]",
+                  count: 1
+
+    # Available item can be submitted.
+    assert_select "input[type='hidden'][name='order[items][][menu_item_id]'][value='#{@menu_item.id}']",
+                  count: 1
+
+    # Unavailable item is excluded from order submission fields.
+    assert_select "input[type='hidden'][name='order[items][][menu_item_id]'][value='#{@unavailable_item.id}']",
+                  count: 0
+  end
+
+  test "creation form disables temporarily unavailable menu items" do
+    @menu_item.update!(
+      availability_status: "temporarily_unavailable"
+    )
+
+    sign_in @owner
+
+    get new_order_path
+
+    assert_response :success
+
+    # Temporarily unavailable item remains visible.
+    assert_includes response.body, @menu_item.name
+
+    # Availability status is displayed.
+    assert_includes response.body, "Temporarily unavailable"
+
+    # Quantity input is disabled.
+    assert_select "input#quantity_#{@menu_item.id}[disabled]",
+                  count: 1
+
+    # Item is excluded from order submission fields.
+    assert_select "input[type='hidden'][name='order[items][][menu_item_id]'][value='#{@menu_item.id}']",
+                  count: 0
   end
 
   test "owner can create an order" do
@@ -159,6 +208,18 @@ class OrdersFlowTest < ActionDispatch::IntegrationTest
 
     assert_order_rejected([
       { menu_item_id: @unavailable_item.id, quantity: 1 }
+    ])
+  end
+
+  test "rejects temporarily unavailable menu item" do
+    @menu_item.update!(
+      availability_status: "temporarily_unavailable"
+    )
+
+    sign_in @owner
+
+    assert_order_rejected([
+      { menu_item_id: @menu_item.id, quantity: 1 }
     ])
   end
 
@@ -297,7 +358,7 @@ class OrdersFlowTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "a[href=?]", orders_path,
-      text: "Manage Orders"
+                  text: "Manage Orders"
   end
 
   private

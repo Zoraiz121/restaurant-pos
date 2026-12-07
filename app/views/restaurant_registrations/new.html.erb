@@ -1,74 +1,121 @@
+<% content_for :title, "Register Restaurant — Restaurant Ops" %>
 
-<h1>Register Your Restaurant</h1>
+<section class="card auth-card auth-card--wide">
+  <header class="auth-header">
+    <h1 class="auth-title">Register your restaurant</h1>
+    <p class="auth-subtitle">Create your workspace and owner account to start managing orders, menus, and staff.</p>
+  </header>
 
-<% if @restaurant.errors.any? || @owner.errors.any? %>
-  <div>
-    <h3>Registration could not be completed:</h3>
+  <% if @restaurant.errors.any? || @owner.errors.any? %>
+    <div class="alert-banner alert-banner--error">
+      <h3 class="alert-banner__title">Registration could not be completed:</h3>
+      <ul class="alert-banner__list">
+        <% @restaurant.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
 
-    <ul>
-      <% @restaurant.errors.full_messages.each do |message| %>
-        <li><%= message %></li>
-      <% end %>
-
-      <% @owner.errors.full_messages.each do |message| %>
-        <li><%= message %></li>
-      <% end %>
-    </ul>
-  </div>
-<% end %>
-
-<%= form_with model: @restaurant, url: restaurant_registration_path do |restaurant_form| %>
-
-  <h2>Restaurant Details</h2>
-
-  <div>
-    <%= restaurant_form.label :name, "Restaurant Name" %>
-    <%= restaurant_form.text_field :name, required: true %>
-  </div>
-
-  <div>
-    <%= restaurant_form.label :email, "Restaurant Email" %>
-    <%= restaurant_form.email_field :email, required: true %>
-  </div>
-
-  <div>
-    <%= restaurant_form.label :phone_number %>
-    <%= restaurant_form.telephone_field :phone_number %>
-  </div>
-
-  <div>
-    <%= restaurant_form.label :address %>
-    <%= restaurant_form.text_area :address %>
-  </div>
-
-  <h2>Owner Details</h2>
-
-  <%= fields_for :user, @owner do |owner_form| %>
-
-    <div>
-      <%= owner_form.label :name, "Owner Name" %>
-      <%= owner_form.text_field :name, required: true %>
+        <% @owner.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
     </div>
-
-    <div>
-      <%= owner_form.label :email, "Owner Email" %>
-      <%= owner_form.email_field :email, required: true %>
-    </div>
-
-    <div>
-      <%= owner_form.label :password %>
-      <%= owner_form.password_field :password, required: true %>
-    </div>
-
-    <div>
-      <%= owner_form.label :password_confirmation %>
-      <%= owner_form.password_field :password_confirmation, required: true %>
-    </div>
-
   <% end %>
 
-  <div>
-    <%= restaurant_form.submit "Register Restaurant" %>
-  </div>
+  <%= form_with model: @restaurant,
+                url: restaurant_registration_path,
+                html: { class: "auth-form" } do |restaurant_form| %>
+    <div class="auth-section">
+      <div class="auth-section__header">
+        <span class="auth-section__step">1</span>
+        <h2 class="auth-section__title">Restaurant details</h2>
+      </div>
 
-<% end %>
+      <div class="auth-grid">
+        <div class="field">
+          <%= restaurant_form.label :name, "Restaurant name", class: "field-label" %>
+          <%= restaurant_form.text_field :name,
+                                         required: true,
+                                         placeholder: "Bistro Central",
+                                         class: "field-input" %>
+        </div>
+
+        <div class="field">
+          <%= restaurant_form.label :email, "Restaurant email", class: "field-label" %>
+          <%= restaurant_form.email_field :email,
+                                          required: true,
+                                          placeholder: "hello@bistrocentral.com",
+                                          class: "field-input" %>
+        </div>
+
+        <div class="field auth-grid__full">
+          <%= restaurant_form.label :phone_number, "Phone number", class: "field-label" %>
+          <%= restaurant_form.telephone_field :phone_number,
+                                              placeholder: "+1 (555) 234-5678",
+                                              class: "field-input" %>
+        </div>
+
+        <div class="field auth-grid__full">
+          <%= restaurant_form.label :address, "Street address", class: "field-label" %>
+          <%= restaurant_form.text_area :address,
+                                        rows: 2,
+                                        placeholder: "123 Market St, Suite 200",
+                                        class: "field-textarea" %>
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-section">
+      <div class="auth-section__header">
+        <span class="auth-section__step">2</span>
+        <h2 class="auth-section__title">Owner account</h2>
+      </div>
+
+      <%= fields_for :user, @owner do |owner_form| %>
+        <div class="auth-grid">
+          <div class="field">
+            <%= owner_form.label :name, "Owner name", class: "field-label" %>
+            <%= owner_form.text_field :name,
+                                      required: true,
+                                      autocomplete: "name",
+                                      placeholder: "Alex Morgan",
+                                      class: "field-input" %>
+          </div>
+
+          <div class="field">
+            <%= owner_form.label :email, "Owner email", class: "field-label" %>
+            <%= owner_form.email_field :email,
+                                       required: true,
+                                       autocomplete: "email",
+                                       placeholder: "alex@bistrocentral.com",
+                                       class: "field-input" %>
+          </div>
+
+          <div class="field">
+            <%= owner_form.label :password, class: "field-label" %>
+            <%= owner_form.password_field :password,
+                                          required: true,
+                                          autocomplete: "new-password",
+                                          placeholder: "Minimum 6 characters",
+                                          class: "field-input" %>
+          </div>
+
+          <div class="field">
+            <%= owner_form.label :password_confirmation, "Confirm password", class: "field-label" %>
+            <%= owner_form.password_field :password_confirmation,
+                                          required: true,
+                                          autocomplete: "new-password",
+                                          placeholder: "Re-enter password",
+                                          class: "field-input" %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+
+    <%= restaurant_form.submit "Register Restaurant", class: "btn btn-primary btn-full" %>
+  <% end %>
+
+  <footer class="auth-footer">
+    Already have an account?
+    <%= link_to "Sign in", new_user_session_path %>
+  </footer>
+</section>

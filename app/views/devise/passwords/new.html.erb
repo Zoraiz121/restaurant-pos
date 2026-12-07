@@ -1,0 +1,29 @@
+<% content_for :title, "Reset password — Restaurant Ops" %>
+
+<section class="card auth-card">
+  <header class="auth-header">
+    <h1 class="auth-title">Forgot your password?</h1>
+    <p class="auth-subtitle">Enter your email and we’ll send you password reset instructions.</p>
+  </header>
+
+  <%= form_for(resource, as: resource_name, url: password_path(resource_name), html: { method: :post, class: "auth-form" }) do |f| %>
+    <%= render "devise/shared/error_messages", resource: resource %>
+
+    <div class="field">
+      <%= f.label :email, class: "field-label" %>
+      <%= f.email_field :email,
+                        autofocus: true,
+                        autocomplete: "email",
+                        required: true,
+                        placeholder: "you@restaurant.com",
+                        class: "field-input" %>
+    </div>
+
+    <%= f.submit "Send reset instructions", class: "btn btn-primary btn-full" %>
+  <% end %>
+
+  <footer class="auth-footer">
+    Remembered your password?
+    <%= link_to "Back to sign in", new_session_path(resource_name) %>
+  </footer>
+</section>

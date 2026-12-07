@@ -1,64 +1,86 @@
-<h1>Menu Items</h1>
+<% content_for :title, "#{@menu_category.name} — Menu Items" %>
 
-<p>
-  <strong>Restaurant:</strong>
-  <%= current_user.restaurant.name %>
-</p>
+<%= link_to "← Back to Menu Categories", menu_categories_path, class: "breadcrumb-link" %>
 
-<p>
-  <strong>Category:</strong>
-  <%= @menu_category.name %>
-</p>
+<div class="page-header">
+  <div>
+    <h1 class="page-header__title"><%= @menu_category.name %></h1>
+    <p class="page-header__subtitle"><%= current_user.restaurant.name %> · Menu Items</p>
+  </div>
 
-<% if policy(@menu_category.menu_items.build).new? %>
-  <%= link_to "Add Menu Item",
-              new_menu_category_menu_item_path(@menu_category) %>
-<% end %>
+  <% if policy(@menu_category.menu_items.build).new? %>
+    <div class="page-header__actions">
+      <%= link_to new_menu_category_menu_item_path(@menu_category), class: "btn btn-primary" do %>
+        <span aria-hidden="true">+</span>
+        <span>Add Menu Item</span>
+      <% end %>
+    </div>
+  <% end %>
+</div>
 
 <% if @menu_items.any? %>
-  <table>
-    <thead>
-      <tr>
-        <th>Name</th>
-        <th>Description</th>
-        <th>Price</th>
-        <th>Availability</th>
-        <th>Actions</th>
-      </tr>
-    </thead>
+  <div class="table-card">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Description</th>
+            <th class="cell-numeric">Price</th>
+            <th>Availability</th>
+            <th class="cell-actions">Actions</th>
+          </tr>
+        </thead>
 
-    <tbody>
-      <% @menu_items.each do |menu_item| %>
-        <tr>
-          <td><%= menu_item.name %></td>
-          <td><%= menu_item.description %></td>
-          <td><%= number_with_precision(menu_item.price, precision: 2) %></td>
-          <td><%= menu_item.availability_status.humanize %></td>
+        <tbody>
+          <% @menu_items.each do |menu_item| %>
+            <tr>
+              <td class="cell-primary"><%= menu_item.name %></td>
+              <td><%= menu_item.description.presence || "—" %></td>
+              <td class="cell-numeric"><%= number_with_precision(menu_item.price, precision: 2) %></td>
+              <td>
+                <span class="badge <%= status_badge_class(menu_item.availability_status) %>">
+                  <%= menu_item.availability_status.humanize %>
+                </span>
+              </td>
 
-          <td>
-            <% if policy(menu_item).show? %>
-              <%= link_to "View",
-                          menu_category_menu_item_path(@menu_category, menu_item) %>
-            <% end %>
+              <td class="cell-actions">
+                <div class="table-actions">
+                  <% if policy(menu_item).show? %>
+                    <%= link_to "View",
+                                menu_category_menu_item_path(@menu_category, menu_item),
+                                class: "btn btn-ghost btn-sm" %>
+                  <% end %>
 
-            <% if policy(menu_item).edit? %>
-              <%= link_to "Edit",
-                          edit_menu_category_menu_item_path(@menu_category, menu_item) %>
-            <% end %>
+                  <% if policy(menu_item).edit? %>
+                    <%= link_to "Edit",
+                                edit_menu_category_menu_item_path(@menu_category, menu_item),
+                                class: "btn btn-ghost btn-sm" %>
+                  <% end %>
 
-            <% if policy(menu_item).destroy? %>
-              <%= button_to "Delete",
-                            menu_category_menu_item_path(@menu_category, menu_item),
-                            method: :delete,
-                            form: { data: { turbo_confirm: "Are you sure?" } } %>
-            <% end %>
-          </td>
-        </tr>
-      <% end %>
-    </tbody>
-  </table>
+                  <% if policy(menu_item).destroy? %>
+                    <%= button_to "Delete",
+                                  menu_category_menu_item_path(@menu_category, menu_item),
+                                  method: :delete,
+                                  class: "btn btn-danger-ghost btn-sm",
+                                  form: { data: { turbo_confirm: "Are you sure?" } } %>
+                  <% end %>
+                </div>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
 <% else %>
-  <p>No menu items found.</p>
+  <div class="empty-state">
+    <h2 class="empty-state__title">No menu items in <%= @menu_category.name %></h2>
+    <p class="empty-state__text">Add items to this category so staff can include them in customer orders.</p>
+    <% if policy(@menu_category.menu_items.build).new? %>
+      <%= link_to "Add Menu Item",
+                  new_menu_category_menu_item_path(@menu_category),
+                  class: "btn btn-primary" %>
+    <% end %>
+  </div>
 <% end %>
-
-<%= link_to "Back to Menu Categories", menu_categories_path %>

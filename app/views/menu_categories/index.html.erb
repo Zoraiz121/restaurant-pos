@@ -1,55 +1,80 @@
-<h1>Menu Categories</h1>
+<% content_for :title, "Menu Categories — Restaurant Ops" %>
 
-<p>
-  <strong>Restaurant:</strong>
-  <%= current_user.restaurant.name %>
-</p>
+<div class="page-header">
+  <div>
+    <h1 class="page-header__title">Menu Categories</h1>
+    <p class="page-header__subtitle"><%= current_user.restaurant.name %></p>
+  </div>
 
-<% if policy(current_user.restaurant.menu_categories.build).new? %>
-  <%= link_to "Add Menu Category", new_menu_category_path %>
-<% end %>
+  <% if policy(current_user.restaurant.menu_categories.build).new? %>
+    <div class="page-header__actions">
+      <%= link_to new_menu_category_path, class: "btn btn-primary" do %>
+        <span aria-hidden="true">+</span>
+        <span>Add Menu Category</span>
+      <% end %>
+    </div>
+  <% end %>
+</div>
 
 <% if @menu_categories.any? %>
-  <table>
-    <thead>
-      <tr>
-        <th>Name</th>
-        <th>Description</th>
-        <th>Actions</th>
-      </tr>
-    </thead>
+  <div class="table-card">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Description</th>
+            <th class="cell-actions">Actions</th>
+          </tr>
+        </thead>
 
-    <tbody>
-      <% @menu_categories.each do |category| %>
-        <tr>
-          <td><%= category.name %></td>
-          <td><%= category.description %></td>
+        <tbody>
+          <% @menu_categories.each do |category| %>
+            <tr>
+              <td class="cell-primary"><%= category.name %></td>
+              <td><%= category.description.presence || "—" %></td>
 
-          <td>
-            <% if policy(category).show? %>
-              <%= link_to "View", menu_category_path(category) %>
-            <% end %>
+              <td class="cell-actions">
+                <div class="table-actions">
+                  <% if policy(MenuItem).index? %>
+                    <%= link_to "Manage Items",
+                                menu_category_menu_items_path(category),
+                                class: "btn btn-soft btn-sm" %>
+                  <% end %>
 
-            <% if policy(category).edit? %>
-              <%= link_to "Edit", edit_menu_category_path(category) %>
-            <% end %>
+                  <% if policy(category).show? %>
+                    <%= link_to "View",
+                                menu_category_path(category),
+                                class: "btn btn-ghost btn-sm" %>
+                  <% end %>
 
-            <% if policy(MenuItem).index? %>
-              <%= link_to "Manage Items",
-                          menu_category_menu_items_path(category) %>
-            <% end %>
+                  <% if policy(category).edit? %>
+                    <%= link_to "Edit",
+                                edit_menu_category_path(category),
+                                class: "btn btn-ghost btn-sm" %>
+                  <% end %>
 
-            <% if policy(category).destroy? %>
-              <%= button_to "Delete",
-                            menu_category_path(category),
-                            method: :delete,
-                            form: { data: { turbo_confirm: "Are you sure?" } } %>
-            <% end %>
-          </td>
-        </tr>
-      <% end %>
-    </tbody>
-  </table>
+                  <% if policy(category).destroy? %>
+                    <%= button_to "Delete",
+                                  menu_category_path(category),
+                                  method: :delete,
+                                  class: "btn btn-danger-ghost btn-sm",
+                                  form: { data: { turbo_confirm: "Are you sure?" } } %>
+                  <% end %>
+                </div>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
 <% else %>
-  <p>No menu categories found.</p>
+  <div class="empty-state">
+    <h2 class="empty-state__title">No menu categories yet</h2>
+    <p class="empty-state__text">Organize your menu by creating your first category (e.g. Main Courses, Drinks, Desserts).</p>
+    <% if policy(current_user.restaurant.menu_categories.build).new? %>
+      <%= link_to "Add Menu Category", new_menu_category_path, class: "btn btn-primary" %>
+    <% end %>
+  </div>
 <% end %>

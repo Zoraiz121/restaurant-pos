@@ -1,4 +1,5 @@
 class Order < ApplicationRecord
+  # STATE MACHINE
   STATUS_TRANSITIONS = {
   "pending" => %w[preparing cancelled].freeze,
   "preparing" => %w[ready].freeze,
