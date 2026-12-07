@@ -20,26 +20,156 @@
 
   <body>
     <% if user_signed_in? %>
-      <div class="legacy-shell">
-        <nav class="legacy-nav">
-          <span>Welcome, <%= current_user.name %></span>
-          <%= link_to "Dashboard", dashboard_path %>
+      <div class="app-shell" data-controller="sidebar">
+        <div class="app-backdrop"
+             data-sidebar-target="backdrop"
+             data-action="click->sidebar#close"></div>
 
-          <%= button_to "Sign out",
-                        destroy_user_session_path,
-                        method: :delete,
-                        class: "btn btn-secondary" %>
-        </nav>
+        <aside class="app-sidebar" data-sidebar-target="sidebar">
+          <div class="app-sidebar__header">
+            <%= link_to dashboard_path do %>
+              <%= render "shared/brand_mark" %>
+            <% end %>
 
-        <% if notice.present? %>
-          <p class="notice alert-banner alert-banner--notice"><%= notice %></p>
-        <% end %>
+            <button type="button"
+                    class="app-sidebar__close"
+                    aria-label="Close navigation"
+                    data-action="sidebar#close">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+              </svg>
+            </button>
+          </div>
 
-        <% if alert.present? %>
-          <p class="alert alert-banner alert-banner--error"><%= alert %></p>
-        <% end %>
+          <div class="app-sidebar__tenant">
+            <span class="app-sidebar__tenant-label">Restaurant</span>
+            <span class="app-sidebar__tenant-name"><%= current_user.restaurant.name %></span>
+          </div>
 
-        <%= yield %>
+          <nav class="app-sidebar__nav" aria-label="Main navigation">
+            <span class="app-sidebar__section-label">Operations</span>
+
+            <%= link_to dashboard_path, class: nav_link_class("dashboard") do %>
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <rect x="3" y="3" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.6" />
+                <rect x="11" y="3" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.6" />
+                <rect x="3" y="11" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.6" />
+                <rect x="11" y="11" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.6" />
+              </svg>
+              <span>Dashboard</span>
+            <% end %>
+
+            <% if policy(Order).index? %>
+              <%= link_to orders_path, class: nav_link_class("orders") do %>
+                <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M5 3.5h10a1.5 1.5 0 0 1 1.5 1.5v12l-2.5-1.5-2 1.5-2-1.5-2 1.5-2.5-1.5V5A1.5 1.5 0 0 1 5 3.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                  <path d="M7.5 8h5M7.5 11.5h3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                </svg>
+                <span>Manage Orders</span>
+              <% end %>
+            <% end %>
+
+            <% if policy(MenuCategory).index? %>
+              <%= link_to menu_categories_path, class: nav_link_class("menu_categories", "menu_items") do %>
+                <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M4 5.5h12M4 10h12M4 14.5h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                </svg>
+                <span>Manage Menu</span>
+              <% end %>
+            <% end %>
+
+            <% if policy(User).index? || policy(:report).index? %>
+              <span class="app-sidebar__section-label">Administration</span>
+            <% end %>
+
+            <% if policy(User).index? %>
+              <%= link_to staff_index_path, class: nav_link_class("staff") do %>
+                <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <circle cx="8" cy="7" r="3" stroke="currentColor" stroke-width="1.6" />
+                  <path d="M3 16.5a5 5 0 0 1 10 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                  <circle cx="14.5" cy="8" r="2" stroke="currentColor" stroke-width="1.5" />
+                  <path d="M14.5 12.5a3.5 3.5 0 0 1 3 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                </svg>
+                <span>Manage Staff</span>
+              <% end %>
+            <% end %>
+
+            <% if policy(:report).index? %>
+              <%= link_to reports_path, class: nav_link_class("reports") do %>
+                <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M4 16V10M10 16V5M16 16V8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+                <span>View Reports</span>
+              <% end %>
+            <% end %>
+          </nav>
+
+          <div class="app-sidebar__footer">
+            <div class="user-chip">
+              <span class="user-chip__avatar"><%= user_initials(current_user) %></span>
+              <div class="user-chip__meta">
+                <span class="user-chip__name"><%= current_user.name %></span>
+                <span class="user-chip__role"><%= current_user.role.name %></span>
+              </div>
+            </div>
+
+            <%= button_to "Sign out",
+                          destroy_user_session_path,
+                          method: :delete,
+                          class: "btn btn-secondary btn-sm btn-full" %>
+          </div>
+        </aside>
+
+        <div class="app-main">
+          <header class="app-topbar">
+            <div class="app-topbar__left">
+              <button type="button"
+                      class="app-topbar__menu-btn"
+                      aria-label="Open navigation"
+                      data-action="sidebar#toggle">
+                <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M3 5.5h14M3 10h14M3 14.5h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                </svg>
+              </button>
+              <span class="app-topbar__date"><%= Date.current.strftime("%A, %b %-d, %Y") %></span>
+            </div>
+
+            <div class="app-topbar__actions">
+              <% if policy(current_user.restaurant.orders.build).create? %>
+                <%= link_to new_order_path, class: "btn btn-primary btn-sm" do %>
+                  <span aria-hidden="true">+</span>
+                  <span>New Order</span>
+                <% end %>
+              <% end %>
+            </div>
+          </header>
+
+          <main class="app-content">
+            <% if notice.present? %>
+              <div class="notice alert-banner alert-banner--notice alert-banner--dismissible"
+                   data-controller="flash">
+                <span><%= notice %></span>
+                <button type="button"
+                        class="alert-banner__close"
+                        aria-label="Dismiss notice"
+                        data-action="flash#dismiss">×</button>
+              </div>
+            <% end %>
+
+            <% if alert.present? %>
+              <div class="alert alert-banner alert-banner--error alert-banner--dismissible"
+                   data-controller="flash">
+                <span><%= alert %></span>
+                <button type="button"
+                        class="alert-banner__close"
+                        aria-label="Dismiss alert"
+                        data-action="flash#dismiss">×</button>
+              </div>
+            <% end %>
+
+            <%= yield %>
+          </main>
+        </div>
       </div>
     <% else %>
       <% wide_auth = controller_name == "restaurant_registrations" %>

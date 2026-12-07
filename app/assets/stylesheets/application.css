@@ -1,11 +1,13 @@
 /*
  * Application Stylesheet Manifest
  * Files are required explicitly so CSS cascade order stays predictable:
- * tokens -> base -> components -> page-specific styles.
+ * tokens -> base -> components -> shell/page-specific styles.
  *
  *= require tokens
  *= require base
  *= require components
+ *= require shell
  *= require auth
+ *= require dashboard
  *= require_self
  */
