@@ -28,9 +28,14 @@ Rails.application.routes.draw do
   # Defines the root path route ("/")
   # root "posts#index"
 
-  resources :staff, only: [ :index, :new, :create ]
+  resources :staff, only: [ :index, :new, :create, :edit, :update ] do
+    member do
+      patch :deactivate
+      patch :reactivate
+    end
+  end
   resources :menu_categories do
-   resources :menu_items
+    resources :menu_items
   end
 
   resources :orders, only: [ :index, :show, :new, :create ] do

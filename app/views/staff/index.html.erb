@@ -1,27 +1,81 @@
-<h1>Staff Management</h1>
+<% content_for :title, "Staff Management — Restaurant Ops" %>
 
-<p>Restaurant: <%= current_user.restaurant.name %></p>
+<div class="page-header">
+  <div>
+    <h1 class="page-header__title">Staff Management</h1>
+    <p class="page-header__subtitle"><%= current_user.restaurant.name %></p>
+  </div>
 
-<% if policy(User).new? %>
-  <%= link_to "Add Staff Member", new_staff_path %>
-<% end %>
+  <% if policy(User).new? %>
+    <div class="page-header__actions">
+      <%= link_to new_staff_path, class: "btn btn-primary" do %>
+        <span aria-hidden="true">+</span>
+        <span>Add Staff Member</span>
+      <% end %>
+    </div>
+  <% end %>
+</div>
 
-<table>
-  <thead>
-    <tr>
-      <th>Name</th>
-      <th>Email</th>
-      <th>Role</th>
-    </tr>
-  </thead>
+<% if @staff_members.any? %>
+  <div class="table-card">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th class="cell-actions">Actions</th>
+          </tr>
+        </thead>
 
-  <tbody>
-    <% @staff_members.each do |staff_member| %>
-      <tr>
-        <td><%= staff_member.name %></td>
-        <td><%= staff_member.email %></td>
-        <td><%= staff_member.role.name %></td>
-      </tr>
+        <tbody>
+          <% @staff_members.each do |staff_member| %>
+            <tr>
+              <td class="cell-primary"><%= staff_member.name %></td>
+              <td><%= staff_member.email %></td>
+              <td>
+                <span class="badge <%= role_badge_class(staff_member.role.name) %>">
+                  <%= staff_member.role.name %>
+                </span>
+              </td>
+              <td>
+                <% if staff_member.active? %>
+                  <span class="badge badge--success">Active</span>
+                <% else %>
+                  <span class="badge badge--danger">Inactive</span>
+                <% end %>
+              </td>
+              <td class="cell-actions">
+                <div class="table-actions">
+                  <% if policy(staff_member).edit? %>
+                    <%= link_to "Manage",
+                                edit_staff_path(staff_member),
+                                class: "btn btn-ghost btn-sm btn-pill" %>
+                  <% else %>
+                    <span class="protected-label">
+                      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <rect x="3" y="7" width="10" height="7" rx="1.5" stroke="currentColor" stroke-width="1.4" />
+                        <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+                      </svg>
+                      <span>Protected</span>
+                    </span>
+                  <% end %>
+                </div>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+<% else %>
+  <div class="empty-state">
+    <h2 class="empty-state__title">No staff members yet</h2>
+    <p class="empty-state__text">Add managers or staff accounts so your team can take orders and record payments.</p>
+    <% if policy(User).new? %>
+      <%= link_to "Add Staff Member", new_staff_path, class: "btn btn-primary" %>
     <% end %>
-  </tbody>
-</table>
+  </div>
+<% end %>

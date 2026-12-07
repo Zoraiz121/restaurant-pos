@@ -24,6 +24,7 @@
           <th>Item</th>
           <th>Category</th>
           <th>Price</th>
+          <th>Availability Status</th>
           <th>Quantity</th>
         </tr>
       </thead>
@@ -32,18 +33,32 @@
         <% @menu_items.each do |menu_item| %>
           <tr>
             <td><%= menu_item.name %></td>
+
             <td><%= menu_item.menu_category.name %></td>
+
             <td>
               <%= number_with_precision(menu_item.price, precision: 2) %>
             </td>
-            <td>
-              <%= hidden_field_tag "order[items][][menu_item_id]",
-                menu_item.id, id: nil %>
 
-              <%= number_field_tag "order[items][][quantity]",
-                0, min: 0, step: 1,
-                id: "quantity_#{menu_item.id}",
-                aria: { label: "Quantity for #{menu_item.name}" } %>
+            <td>
+              <%= menu_item.availability_status.humanize %>
+            </td>
+
+            <td>
+              <% if menu_item.availability_status == "available" %>
+                <%= hidden_field_tag "order[items][][menu_item_id]",
+                  menu_item.id, id: nil %>
+
+                <%= number_field_tag "order[items][][quantity]",
+                  0, min: 0, step: 1,
+                  id: "quantity_#{menu_item.id}",
+                  aria: { label: "Quantity for #{menu_item.name}" } %>
+              <% else %>
+                <%= number_field_tag "unavailable_quantity",
+                  0, disabled: true,
+                  id: "quantity_#{menu_item.id}",
+                  aria: { label: "Quantity for #{menu_item.name}" } %>
+              <% end %>
             </td>
           </tr>
         <% end %>
@@ -60,7 +75,7 @@
     </div>
   <% end %>
 <% else %>
-  <p>No available menu items found.</p>
+  <p>No menu items found.</p>
 <% end %>
 
 <%= link_to "Back to Orders", orders_path %>

@@ -1,0 +1,48 @@
+<% content_for :title, "Sign in — Restaurant Ops" %>
+
+<section class="card auth-card">
+  <header class="auth-header">
+    <h1 class="auth-title">Sign in to your account</h1>
+    <p class="auth-subtitle">Access your restaurant dashboard, orders, and POS.</p>
+  </header>
+
+  <%= form_for(resource, as: resource_name, url: session_path(resource_name), html: { class: "auth-form" }) do |f| %>
+    <div class="field">
+      <%= f.label :email, class: "field-label" %>
+      <%= f.email_field :email,
+                        autofocus: true,
+                        autocomplete: "email",
+                        required: true,
+                        placeholder: "you@restaurant.com",
+                        class: "field-input" %>
+    </div>
+
+    <div class="field">
+      <div class="field-label-row">
+        <%= f.label :password, class: "field-label" %>
+        <% if devise_mapping.recoverable? %>
+          <%= link_to "Forgot password?", new_password_path(resource_name), class: "field-link" %>
+        <% end %>
+      </div>
+      <%= f.password_field :password,
+                           autocomplete: "current-password",
+                           required: true,
+                           placeholder: "Enter your password",
+                           class: "field-input" %>
+    </div>
+
+    <% if devise_mapping.rememberable? %>
+      <label class="field-checkbox">
+        <%= f.check_box :remember_me %>
+        <span>Keep me signed in</span>
+      </label>
+    <% end %>
+
+    <%= f.submit "Sign in", class: "btn btn-primary btn-full" %>
+  <% end %>
+
+  <footer class="auth-footer">
+    Setting up a new location?
+    <%= link_to "Register your restaurant", new_restaurant_registration_path %>
+  </footer>
+</section>
