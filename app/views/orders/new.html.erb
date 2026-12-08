@@ -1,12 +1,17 @@
-<h1>Create Order</h1>
+<% content_for :title, "Create Order — Restaurant Ops" %>
 
-<p>Restaurant: <%= current_user.restaurant.name %></p>
+<div class="page-header">
+  <div>
+    <h1 class="page-header__title">Create Order</h1>
+    <p class="page-header__subtitle"><%= current_user.restaurant.name %></p>
+  </div>
+  <%= link_to "Back to Orders", orders_path, class: "btn btn-ghost" %>
+</div>
 
 <% if @order.errors.any? %>
-  <div>
-    <h3>Unable to create order:</h3>
-
-    <ul>
+  <div class="alert-banner alert-banner--error" role="alert">
+    <h2 class="alert-banner__title">Unable to create order</h2>
+    <ul class="alert-banner__list">
       <% @order.errors.full_messages.each do |message| %>
         <li><%= message %></li>
       <% end %>
@@ -15,67 +20,70 @@
 <% end %>
 
 <% if @menu_items.any? %>
-  <%= form_with model: @order, url: orders_path do |form| %>
-    <h2>Select Menu Items</h2>
+  <%= form_with model: @order, url: orders_path, class: "detail-stack" do |form| %>
+    <section class="table-card">
+      <h2 class="panel-heading">Select Menu Items</h2>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Menu items">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">Item</th>
+              <th scope="col">Category</th>
+              <th scope="col" class="cell-numeric">Price</th>
+              <th scope="col">Availability Status</th>
+              <th scope="col">Quantity</th>
+            </tr>
+          </thead>
 
-    <table>
-      <thead>
-        <tr>
-          <th>Item</th>
-          <th>Category</th>
-          <th>Price</th>
-          <th>Availability Status</th>
-          <th>Quantity</th>
-        </tr>
-      </thead>
+          <tbody>
+            <% @menu_items.each do |menu_item| %>
+              <tr>
+                <td class="cell-primary"><%= menu_item.name %></td>
+                <td><%= menu_item.menu_category.name %></td>
+                <td class="cell-numeric"><%= number_with_precision(menu_item.price, precision: 2) %></td>
+                <td>
+                  <span class="badge <%= status_badge_class(menu_item.availability_status) %>">
+                    <%= menu_item.availability_status.humanize %>
+                  </span>
+                </td>
+                <td>
+                  <% if menu_item.availability_status == "available" %>
+                    <%= hidden_field_tag "order[items][][menu_item_id]",
+                      menu_item.id, id: nil %>
 
-      <tbody>
-        <% @menu_items.each do |menu_item| %>
-          <tr>
-            <td><%= menu_item.name %></td>
+                    <%= number_field_tag "order[items][][quantity]",
+                      0, min: 0, step: 1,
+                      id: "quantity_#{menu_item.id}",
+                      class: "field-input order-quantity",
+                      aria: { label: "Quantity for #{menu_item.name}" } %>
+                  <% else %>
+                    <%= number_field_tag "unavailable_quantity",
+                      0, disabled: true,
+                      id: "quantity_#{menu_item.id}",
+                      class: "field-input order-quantity",
+                      aria: { label: "Quantity for #{menu_item.name}" } %>
+                  <% end %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </section>
 
-            <td><%= menu_item.menu_category.name %></td>
-
-            <td>
-              <%= number_with_precision(menu_item.price, precision: 2) %>
-            </td>
-
-            <td>
-              <%= menu_item.availability_status.humanize %>
-            </td>
-
-            <td>
-              <% if menu_item.availability_status == "available" %>
-                <%= hidden_field_tag "order[items][][menu_item_id]",
-                  menu_item.id, id: nil %>
-
-                <%= number_field_tag "order[items][][quantity]",
-                  0, min: 0, step: 1,
-                  id: "quantity_#{menu_item.id}",
-                  aria: { label: "Quantity for #{menu_item.name}" } %>
-              <% else %>
-                <%= number_field_tag "unavailable_quantity",
-                  0, disabled: true,
-                  id: "quantity_#{menu_item.id}",
-                  aria: { label: "Quantity for #{menu_item.name}" } %>
-              <% end %>
-            </td>
-          </tr>
-        <% end %>
-      </tbody>
-    </table>
-
-    <div>
-      <%= form.label :notes %>
-      <%= form.text_area :notes %>
-    </div>
-
-    <div>
-      <%= form.submit "Create Order" %>
+    <div class="card detail-panel detail-panel--form">
+      <div class="detail-form">
+        <div class="field">
+          <%= form.label :notes, "Notes (optional)", class: "field-label" %>
+          <%= form.text_area :notes, rows: 3, class: "field-textarea" %>
+        </div>
+        <%= form.submit "Create Order", class: "btn btn-primary" %>
+      </div>
     </div>
   <% end %>
 <% else %>
-  <p>No menu items found.</p>
+  <div class="empty-state">
+    <h2 class="empty-state__title">No menu items found</h2>
+    <p class="empty-state__text">Add menu items before creating an order.</p>
+  </div>
 <% end %>
-
-<%= link_to "Back to Orders", orders_path %>

@@ -3,109 +3,75 @@
 <div class="page-header">
   <div>
     <h1 class="page-header__title">Manage Staff Member</h1>
-    <p class="page-header__subtitle">
-      Update role and manage account status
-    </p>
+    <p class="page-header__subtitle"><%= @staff_member.name %></p>
   </div>
-
-  <div class="page-header__actions">
-    <%= link_to "Back to Staff",
-                staff_index_path,
-                class: "btn btn-ghost" %>
-  </div>
+  <%= link_to "Back to Staff", staff_index_path, class: "btn btn-ghost" %>
 </div>
 
-<div class="table-card">
-  <h2>Staff Details</h2>
+<div class="detail-grid">
+  <div class="detail-stack">
+    <section class="card detail-panel">
+      <h2>Staff Details</h2>
+      <dl class="detail-list">
+        <div>
+          <dt>Email</dt>
+          <dd><%= @staff_member.email %></dd>
+        </div>
+        <div>
+          <dt>Current Role</dt>
+          <dd><span class="badge <%= role_badge_class(@staff_member.role.name) %>"><%= @staff_member.role.name %></span></dd>
+        </div>
+        <div>
+          <dt>Account Status</dt>
+          <dd>
+            <% if @staff_member.active? %>
+              <span class="badge badge--success">Active</span>
+            <% else %>
+              <span class="badge badge--danger">Inactive</span>
+            <% end %>
+          </dd>
+        </div>
+      </dl>
+    </section>
 
-  <p>
-    <strong>Name:</strong>
-    <%= @staff_member.name %>
-  </p>
-
-  <p>
-    <strong>Email:</strong>
-    <%= @staff_member.email %>
-  </p>
-
-  <p>
-    <strong>Current Role:</strong>
-    <%= @staff_member.role.name %>
-  </p>
-
-  <p>
-    <strong>Account Status:</strong>
-
-    <% if @staff_member.active? %>
-      <span class="badge badge--success">Active</span>
-    <% else %>
-      <span class="badge badge--danger">Inactive</span>
-    <% end %>
-  </p>
-</div>
-
-<div class="table-card">
-  <h2>Change Role</h2>
-
-  <% if @staff_member.errors.any? %>
-    <div role="alert">
-      <% @staff_member.errors.full_messages.each do |message| %>
-        <p><%= message %></p>
+    <section class="card detail-panel">
+      <h2>Change Role</h2>
+      <% if @staff_member.errors.any? %>
+        <div class="alert-banner alert-banner--error" role="alert">
+          <ul class="alert-banner__list">
+            <% @staff_member.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        </div>
       <% end %>
-    </div>
-  <% end %>
 
-  <%= form_with model: @staff_member,
-                url: staff_path(@staff_member),
-                method: :patch do |form| %>
+      <%= form_with model: @staff_member, url: staff_path(@staff_member), method: :patch, class: "detail-form" do |form| %>
+        <div class="field">
+          <%= form.label :role_id, "Assigned Role", class: "field-label" %>
+          <%= form.collection_select :role_id, @roles, :id, :name, {}, class: "field-input" %>
+        </div>
+        <%= form.submit "Update Role", class: "btn btn-primary" %>
+      <% end %>
+    </section>
+  </div>
 
-    <div>
-      <%= form.label :role_id, "Assigned Role" %>
-
-      <%= form.collection_select :role_id,
-                                 @roles,
-                                 :id,
-                                 :name %>
-    </div>
-
-    <%= form.submit "Update Role",
-                    class: "btn btn-primary" %>
-  <% end %>
-</div>
-
-<div class="table-card">
-  <h2>Account Management</h2>
-
-  <% if @staff_member.active? %>
-    <p>
-      Deactivating this account will prevent the staff
-      member from accessing the application.
-      Existing orders and payments will be preserved.
-    </p>
-
-    <% if policy(@staff_member).deactivate? %>
-      <%= button_to "Deactivate Account",
-                    deactivate_staff_path(@staff_member),
-                    method: :patch,
-                    class: "btn btn-danger",
-                    form: {
-                      data: {
-                        turbo_confirm: "Are you sure you want to deactivate this account?"
-                      }
-                    } %>
+  <section class="card detail-panel">
+    <h2>Account Management</h2>
+    <% if @staff_member.active? %>
+      <p>Deactivating this account blocks sign-in and preserves existing orders and payments.</p>
+      <% if policy(@staff_member).deactivate? %>
+        <%= button_to "Deactivate Account",
+                      deactivate_staff_path(@staff_member),
+                      method: :patch,
+                      class: "btn btn-danger-ghost",
+                      form: { data: { turbo_confirm: "Are you sure you want to deactivate this account?" } } %>
+      <% end %>
+    <% else %>
+      <p>Reactivating this account restores the staff member’s ability to sign in.</p>
+      <% if policy(@staff_member).reactivate? %>
+        <%= button_to "Reactivate Account", reactivate_staff_path(@staff_member), method: :patch, class: "btn btn-primary" %>
+      <% end %>
     <% end %>
-
-  <% else %>
-    <p>
-      Reactivating this account will restore the staff
-      member's ability to log in.
-    </p>
-
-    <% if policy(@staff_member).reactivate? %>
-      <%= button_to "Reactivate Account",
-                    reactivate_staff_path(@staff_member),
-                    method: :patch,
-                    class: "btn btn-primary" %>
-    <% end %>
-  <% end %>
+  </section>
 </div>

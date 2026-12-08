@@ -1,138 +1,133 @@
-<h1>Order #<%= @order.id %></h1>
+<% content_for :title, "Order ##{@order.id} — Restaurant Ops" %>
 
-<p>
-  <strong>Restaurant:</strong>
-  <%= @order.restaurant.name %>
-</p>
+<div class="page-header">
+  <div>
+    <h1 class="page-header__title">Order #<%= @order.id %></h1>
+    <p class="page-header__subtitle"><%= @order.restaurant.name %></p>
+  </div>
+  <%= link_to "Back to Orders", orders_path, class: "btn btn-ghost" %>
+</div>
 
-<p>
-  <strong>Created By:</strong>
-  <%= @order.user.name %>
-</p>
-
-<p>
-  <strong>Status:</strong>
-  <%= @order.status.humanize %>
-</p>
-
-<p>
-  <strong>Created At:</strong>
-  <%= @order.created_at.strftime("%d %b %Y, %I:%M %p") %>
-</p>
-
-<% if policy(@order).update_status? && @order.allowed_next_statuses.any? %>
-  <h3>Update Order Status</h3>
-
-  <%= form_with model: @order,
-                url: update_status_order_path(@order),
-                method: :patch do |form| %>
-
-    <%= form.label :status, "New Status" %>
-
-    <%= form.select :status,
-          @order.allowed_next_statuses.map { |status| [status.humanize, status] } %>
-
-    <%= form.submit "Update Status" %>
-  <% end %>
-<% end %>
-
-<h2>Order Items</h2>
-
-<table>
-  <thead>
-    <tr>
-      <th>Item</th>
-      <th>Unit Price</th>
-      <th>Quantity</th>
-      <th>Line Total</th>
-    </tr>
-  </thead>
-
-  <tbody>
-    <% @order.order_items.each do |item| %>
-      <tr>
-        <td><%= item.item_name %></td>
-        <td>
-          <%= number_with_precision(item.unit_price, precision: 2) %>
-        </td>
-        <td><%= item.quantity %></td>
-        <td>
-          <%= number_with_precision(item.line_total, precision: 2) %>
-        </td>
-      </tr>
-    <% end %>
-  </tbody>
-</table>
-
-<h3>
-  Total Amount:
-  <%= number_with_precision(@order.total_amount, precision: 2) %>
-</h3>
-
-<p>
-  <strong>Notes:</strong>
-  <%= @order.notes.presence || "No notes" %>
-</p>
-
-<hr>
-
-<h3>Payment Details</h3>
-
+<% next_statuses = @order.allowed_next_statuses %>
 <% completed_payment = @order.payments.find_by(status: "completed") %>
 
-<% if completed_payment %>
-  <p>
-    <strong>Payment Status:</strong> Paid
-  </p>
-
-  <p>
-    <strong>Amount Paid:</strong>
-    <%= number_with_precision(completed_payment.amount, precision: 2) %>
-  </p>
-
-  <p>
-    <strong>Payment Method:</strong>
-    <%= completed_payment.payment_method.humanize %>
-  </p>
-
-  <p>
-    <strong>Recorded By:</strong>
-    <%= completed_payment.user.name %>
-  </p>
-
-  <p>
-    <strong>Paid At:</strong>
-    <%= completed_payment.paid_at&.strftime("%d %b %Y, %I:%M %p") %>
-  </p>
-
-<% else %>
-  <p>
-    <strong>Payment Status:</strong> Unpaid
-  </p>
-
-  <% if @order.status == "completed" %>
-    <% if policy(Payment.new(order: @order)).create? %>
-      <h3>Record Payment</h3>
-
-      <p>
-        <strong>Amount Payable:</strong>
-        <%= number_with_precision(@order.total_amount, precision: 2) %>
+<div class="detail-grid">
+  <div class="detail-stack">
+    <section class="table-card">
+      <h2 class="panel-heading">Order Items</h2>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Order items">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">Item</th>
+              <th scope="col" class="cell-numeric">Unit Price</th>
+              <th scope="col" class="cell-numeric">Quantity</th>
+              <th scope="col" class="cell-numeric">Line Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @order.order_items.each do |item| %>
+              <tr>
+                <td class="cell-primary"><%= item.item_name %></td>
+                <td class="cell-numeric"><%= number_with_precision(item.unit_price, precision: 2) %></td>
+                <td class="cell-numeric"><%= item.quantity %></td>
+                <td class="cell-numeric"><%= number_with_precision(item.line_total, precision: 2) %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+      <p class="panel-total">
+        <span>Total Amount</span>
+        <strong><%= number_with_precision(@order.total_amount, precision: 2) %></strong>
       </p>
+    </section>
 
-      <%= form_with scope: :payment,
-                    url: order_payments_path(@order),
-                    method: :post do |form| %>
+    <section class="card detail-panel">
+      <h2>Notes</h2>
+      <p class="detail-notes"><%= @order.notes.presence || "No notes" %></p>
+    </section>
+  </div>
 
-        <%= form.label :payment_method %>
+  <div class="detail-stack">
+    <section class="card detail-panel">
+      <h2>Order Details</h2>
+      <dl class="detail-list">
+        <div>
+          <dt>Status</dt>
+          <dd><span class="badge <%= status_badge_class(@order.status) %>"><%= @order.status.humanize %></span></dd>
+        </div>
+        <div>
+          <dt>Created By</dt>
+          <dd><%= @order.user.name %></dd>
+        </div>
+        <div>
+          <dt>Created At</dt>
+          <dd><%= @order.created_at.strftime("%d %b %Y, %I:%M %p") %></dd>
+        </div>
+      </dl>
 
-        <%= form.select :payment_method,
-              [["Cash", "cash"], ["Card", "card"]] %>
-
-        <%= form.submit "Record Payment" %>
+      <% if policy(@order).update_status? && next_statuses.any? %>
+        <%= form_with model: @order, url: update_status_order_path(@order), method: :patch, class: "detail-form" do |form| %>
+          <div class="field">
+            <%= form.label :status, "New Status", class: "field-label" %>
+            <%= form.select :status, next_statuses.map { |status| [status.humanize, status] }, {}, class: "field-input" %>
+          </div>
+          <%= form.submit "Update Status", class: "btn btn-primary" %>
+        <% end %>
       <% end %>
-    <% end %>
-  <% else %>
-    <p>Payments can only be recorded for completed orders.</p>
-  <% end %>
-<% end %>
-<%= link_to "Back to Orders", orders_path %>
+    </section>
+
+    <section class="card detail-panel">
+      <h2>Payment Details</h2>
+      <dl class="detail-list">
+        <div>
+          <dt>Payment Status:</dt>
+          <dd>
+            <% if completed_payment %>
+              <span class="badge badge--success">Paid</span>
+            <% else %>
+              <span class="badge badge--neutral">Unpaid</span>
+            <% end %>
+          </dd>
+        </div>
+        <% if completed_payment %>
+          <div>
+            <dt>Amount Paid:</dt>
+            <dd><%= number_with_precision(completed_payment.amount, precision: 2) %></dd>
+          </div>
+          <div>
+            <dt>Payment Method:</dt>
+            <dd><%= completed_payment.payment_method.humanize %></dd>
+          </div>
+          <div>
+            <dt>Recorded By:</dt>
+            <dd><%= completed_payment.user.name %></dd>
+          </div>
+          <div>
+            <dt>Paid At:</dt>
+            <dd><%= completed_payment.paid_at&.strftime("%d %b %Y, %I:%M %p") %></dd>
+          </div>
+        <% end %>
+      </dl>
+
+      <% unless completed_payment %>
+        <% if @order.status != "completed" %>
+          <p class="field-hint">Payments can only be recorded for completed orders.</p>
+        <% elsif policy(Payment.new(order: @order)).create? %>
+          <p>
+            Amount payable
+            <strong><%= number_with_precision(@order.total_amount, precision: 2) %></strong>
+          </p>
+          <%= form_with scope: :payment, url: order_payments_path(@order), method: :post, class: "detail-form" do |form| %>
+            <div class="field">
+              <%= form.label :payment_method, class: "field-label" %>
+              <%= form.select :payment_method, [["Cash", "cash"], ["Card", "card"]], {}, class: "field-input" %>
+            </div>
+            <%= form.submit "Record Payment", class: "btn btn-primary" %>
+          <% end %>
+        <% end %>
+      <% end %>
+    </section>
+  </div>
+</div>

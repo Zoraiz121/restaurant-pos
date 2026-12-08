@@ -1,40 +1,279 @@
-<h1>Dashboard</h1>
+<% content_for :title, "Dashboard — Restaurant Ops" %>
 
-<p>
-  <strong>Welcome:</strong>
-  <%= current_user.name %>
-</p>
+<div class="page-header">
+  <div>
+    <h1 class="page-header__title">Welcome back, <%= current_user.name %></h1>
+    <p class="page-header__subtitle">
+      <%= @restaurant.name %> · <%= current_user.role.name %>
+    </p>
+  </div>
 
-<p>
-  <strong>Restaurant:</strong>
-  <%= @restaurant.name %>
-</p>
-
-<p>
-  <strong>Role:</strong>
-  <%= current_user.role.name %>
-</p>
-
-<hr>
-
-<h2>Quick Navigation</h2>
-
-<p>Manage your restaurant operations from here.</p>
-
-<ul>
-  <% if policy(User).index? %>
-    <li><%= link_to "Manage Staff", staff_index_path %></li>
+  <% if policy(current_user.restaurant.orders.build).create? %>
+    <div class="page-header__actions">
+      <%= link_to new_order_path, class: "btn btn-primary" do %>
+        <span aria-hidden="true">+</span>
+        <span>Create Order</span>
+      <% end %>
+    </div>
   <% end %>
+</div>
 
-  <% if policy(MenuCategory).index? %>
-    <li><%= link_to "Manage Menu", menu_categories_path %></li>
-  <% end %>
+<section class="kpi-grid" aria-label="Key operational metrics">
+  <article class="kpi-card">
+    <div class="kpi-card__top">
+      <span class="kpi-card__label">Open Kitchen Queue</span>
+      <span class="kpi-card__icon kpi-card__icon--warning" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
+          <circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.7" />
+          <path d="M10 6.5V10l2.5 1.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+        </svg>
+      </span>
+    </div>
+    <div class="kpi-card__value"><%= @open_orders_count %></div>
+    <div class="kpi-card__meta">Pending, preparing &amp; ready</div>
+  </article>
 
-  <% if policy(Order).index? %>
-    <li><%= link_to "Manage Orders", orders_path %></li>
-  <% end %>
+  <article class="kpi-card">
+    <div class="kpi-card__top">
+      <span class="kpi-card__label">Today's Orders</span>
+      <span class="kpi-card__icon kpi-card__icon--accent" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
+          <path d="M5 3.5h10a1.5 1.5 0 0 1 1.5 1.5v12l-2.5-1.5-2 1.5-2-1.5-2 1.5-2.5-1.5V5A1.5 1.5 0 0 1 5 3.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+        </svg>
+      </span>
+    </div>
+    <div class="kpi-card__value"><%= @today_orders_count %></div>
+    <div class="kpi-card__meta">
+      <%= @orders_by_status.fetch("completed", 0) %> completed today
+    </div>
+  </article>
 
   <% if policy(:report).index? %>
-    <li><%= link_to "View Reports", reports_path %></li>
+    <article class="kpi-card">
+      <div class="kpi-card__top">
+        <span class="kpi-card__label">Today's Revenue</span>
+        <span class="kpi-card__icon kpi-card__icon--success" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
+            <path d="M10 3.5v13M13 6.5c0-1.1-1.34-2-3-2s-3 .9-3 2 1.34 1.75 3 2 3 .9 3 2-1.34 2-3 2-3-.9-3-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          </svg>
+        </span>
+      </div>
+      <div class="kpi-card__value">
+        <%= number_with_precision(@today_revenue, precision: 2) %>
+      </div>
+      <div class="kpi-card__meta">Completed payments today</div>
+    </article>
+  <% else %>
+    <article class="kpi-card">
+      <div class="kpi-card__top">
+        <span class="kpi-card__label">Ready to Serve</span>
+        <span class="kpi-card__icon kpi-card__icon--success" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
+            <path d="M5 10.5l3.2 3.2L15 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+      </div>
+      <div class="kpi-card__value"><%= @orders_by_status.fetch("ready", 0) %></div>
+      <div class="kpi-card__meta">Orders awaiting completion</div>
+    </article>
   <% end %>
-</ul>
+
+  <% menu_pct = @total_items_count.positive? ? ((@available_items_count.to_f / @total_items_count) * 100).round : 0 %>
+  <article class="kpi-card">
+    <div class="kpi-card__top">
+      <span class="kpi-card__label">Menu Availability</span>
+      <span class="kpi-card__icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
+          <path d="M4 5.5h12M4 10h12M4 14.5h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+        </svg>
+      </span>
+    </div>
+    <div class="kpi-card__value">
+      <%= @available_items_count %><span class="kpi-card__meta"> / <%= @total_items_count %></span>
+    </div>
+    <div class="kpi-progress" aria-label="<%= menu_pct %>% menu items available">
+      <div class="kpi-progress__bar" style="width: <%= menu_pct %>%"></div>
+    </div>
+  </article>
+</section>
+
+<div class="dashboard-grid">
+  <% if policy(Order).index? %>
+    <section class="panel-card" data-controller="order-filter">
+      <div class="panel-card__header">
+        <div>
+          <h2 class="panel-card__title">Recent Orders</h2>
+          <p class="panel-card__subtitle">Latest 15 orders across your restaurant</p>
+        </div>
+
+        <%= link_to "View all", orders_path, class: "btn btn-ghost btn-sm" %>
+      </div>
+
+      <% if @recent_orders.any? %>
+        <div class="filter-toolbar">
+          <div class="filter-tabs" role="tablist" aria-label="Filter orders by status">
+            <button type="button"
+                    class="filter-tab is-active"
+                    data-order-filter-target="tab"
+                    data-status="all"
+                    data-action="click->order-filter#selectStatus">
+              <span>All</span>
+              <span class="filter-tab__count"><%= @recent_orders.size %></span>
+            </button>
+
+            <% Order::STATUS_TRANSITIONS.keys.each do |status| %>
+              <button type="button"
+                      class="filter-tab"
+                      data-order-filter-target="tab"
+                      data-status="<%= status %>"
+                      data-action="click->order-filter#selectStatus">
+                <span><%= status.humanize %></span>
+                <span class="filter-tab__count"><%= @recent_status_counts[status] %></span>
+              </button>
+            <% end %>
+          </div>
+
+          <div class="filter-search">
+            <svg class="filter-search__icon" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.5" />
+              <path d="M10.5 10.5L13.5 13.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+            <input type="search"
+                   class="filter-search__input"
+                   placeholder="Search #ID or staff..."
+                   aria-label="Search recent orders"
+                   data-order-filter-target="search"
+                   data-action="input->order-filter#filter">
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Order</th>
+                <th>Staff</th>
+                <th>Status</th>
+                <th class="cell-numeric">Total</th>
+                <th>Date &amp; Time</th>
+                <th class="cell-actions">Action</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <% @recent_orders.each do |order| %>
+                <tr data-order-filter-target="row"
+                    data-status="<%= order.status %>"
+                    data-search="<%= "#{order.id} #{order.user.name}".downcase %>">
+                  <td class="cell-primary">#<%= order.id %></td>
+                  <td><%= order.user.name %></td>
+                  <td>
+                    <span class="badge <%= status_badge_class(order.status) %>">
+                      <%= order.status.humanize %>
+                    </span>
+                  </td>
+                  <td class="cell-numeric">
+                    <%= number_with_precision(order.total_amount, precision: 2) %>
+                  </td>
+                  <td class="cell-nowrap"><%= format_order_timestamp(order.created_at) %></td>
+                  <td class="cell-actions">
+                    <div class="table-actions">
+                      <%= link_to "Open", order_path(order), class: "btn btn-secondary btn-sm" %>
+                    </div>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="filter-empty is-hidden" data-order-filter-target="emptyState">
+          No orders match your current filter.
+        </div>
+      <% else %>
+        <div class="panel-card__body">
+          <div class="empty-state">
+            <h3 class="empty-state__title">No orders yet</h3>
+            <p class="empty-state__text">Create your first order to start tracking kitchen progress.</p>
+            <% if policy(current_user.restaurant.orders.build).create? %>
+              <%= link_to "Create Order", new_order_path, class: "btn btn-primary btn-sm" %>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </section>
+  <% end %>
+
+  <aside class="dashboard-stack">
+    <section class="panel-card">
+      <div class="panel-card__header">
+        <div>
+          <h2 class="panel-card__title">Quick Actions</h2>
+          <p class="panel-card__subtitle">Jump directly to common tasks</p>
+        </div>
+      </div>
+
+      <div class="panel-card__body">
+        <div class="quick-actions">
+          <% if policy(current_user.restaurant.orders.build).create? %>
+            <%= link_to new_order_path, class: "quick-action-item" do %>
+              <div>
+                <span class="quick-action-item__title">New POS Order</span>
+                <span class="quick-action-item__desc">Select menu items and submit ticket</span>
+              </div>
+              <span class="quick-action-item__arrow" aria-hidden="true">→</span>
+            <% end %>
+          <% end %>
+
+          <% if policy(MenuCategory).index? %>
+            <%= link_to new_menu_category_path, class: "quick-action-item" do %>
+              <div>
+                <span class="quick-action-item__title">Add Menu Category</span>
+                <span class="quick-action-item__desc"><%= @categories_count %> categories configured</span>
+              </div>
+              <span class="quick-action-item__arrow" aria-hidden="true">→</span>
+            <% end %>
+          <% end %>
+
+          <% if policy(User).new? %>
+            <%= link_to new_staff_path, class: "quick-action-item" do %>
+              <div>
+                <span class="quick-action-item__title">Add Staff Member</span>
+                <span class="quick-action-item__desc"><%= @active_staff_count %> of <%= @total_staff_count %> active</span>
+              </div>
+              <span class="quick-action-item__arrow" aria-hidden="true">→</span>
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel-card">
+      <div class="panel-card__header">
+        <div>
+          <h2 class="panel-card__title">Today's Pipeline</h2>
+          <p class="panel-card__subtitle"><%= Date.current.strftime("%d %b %Y") %></p>
+        </div>
+      </div>
+
+      <div class="panel-card__body">
+        <% total_for_bars = [@today_orders_count, 1].max %>
+        <div class="status-bars">
+          <% Order::STATUS_TRANSITIONS.keys.each do |status| %>
+            <% count = @orders_by_status.fetch(status, 0) %>
+            <% pct = ((count.to_f / total_for_bars) * 100).round %>
+            <div>
+              <div class="status-bar-row__header">
+                <span class="status-bar-row__label"><%= status.humanize %></span>
+                <span class="status-bar-row__count"><%= count %></span>
+              </div>
+              <div class="status-bar-track">
+                <div class="status-bar-fill <%= status_bar_fill_class(status) %>" style="width: <%= pct %>%"></div>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </section>
+  </aside>
+</div>
