@@ -103,7 +103,7 @@
       <div class="panel-card__header">
         <div>
           <h2 class="panel-card__title">Recent Orders</h2>
-          <p class="panel-card__subtitle">Filter by status or search order ID and staff</p>
+          <p class="panel-card__subtitle">Latest 15 orders across your restaurant</p>
         </div>
 
         <%= link_to "View all", orders_path, class: "btn btn-ghost btn-sm" %>
@@ -155,7 +155,7 @@
                 <th>Staff</th>
                 <th>Status</th>
                 <th class="cell-numeric">Total</th>
-                <th>Time</th>
+                <th>Date &amp; Time</th>
                 <th class="cell-actions">Action</th>
               </tr>
             </thead>
@@ -175,7 +175,7 @@
                   <td class="cell-numeric">
                     <%= number_with_precision(order.total_amount, precision: 2) %>
                   </td>
-                  <td><%= order.created_at.strftime("%I:%M %p") %></td>
+                  <td class="cell-nowrap"><%= format_order_timestamp(order.created_at) %></td>
                   <td class="cell-actions">
                     <div class="table-actions">
                       <%= link_to "Open", order_path(order), class: "btn btn-secondary btn-sm" %>

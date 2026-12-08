@@ -23,6 +23,8 @@ class DashboardFlowTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Open Kitchen Queue"
     assert_includes response.body, "Today's Revenue"
     assert_includes response.body, "Recent Orders"
+    assert_select "th", text: "Date & Time"
+    assert_includes response.body, "Today,"
     assert_select "a[href=?]", staff_index_path, text: "Manage Staff"
     assert_select "a[href=?]", menu_categories_path, text: "Manage Menu"
     assert_select "a[href=?]", orders_path, text: "Manage Orders"

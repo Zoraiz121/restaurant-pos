@@ -43,4 +43,16 @@ module ApplicationHelper
   def user_initials(user)
     user.name.to_s.split.first(2).map { |part| part[0] }.join.upcase.presence || "U"
   end
+
+  def format_order_timestamp(time)
+    local_time = time.in_time_zone
+
+    if local_time.to_date == Date.current
+      "Today, #{local_time.strftime('%I:%M %p')}"
+    elsif local_time.year == Date.current.year
+      local_time.strftime("%d %b, %I:%M %p")
+    else
+      local_time.strftime("%d %b %Y, %I:%M %p")
+    end
+  end
 end

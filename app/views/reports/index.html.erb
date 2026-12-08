@@ -1,57 +1,59 @@
-<h1>Daily Reports</h1>
+<% content_for :title, "Daily Reports — Restaurant Ops" %>
 
-<p>
-  <strong>Restaurant:</strong>
-  <%= current_user.restaurant.name %>
-</p>
+<div class="page-header">
+  <div>
+    <h1 class="page-header__title">Daily Reports</h1>
+    <p class="page-header__subtitle"><%= current_user.restaurant.name %></p>
+  </div>
+  <%= link_to "Back to Dashboard", dashboard_path, class: "btn btn-ghost" %>
+</div>
 
-<%= form_with url: reports_path, method: :get do |form| %>
-  <%= form.label :date, "Select Date" %>
-
-  <%= form.date_field :date, value: @selected_date %>
-
-  <%= form.submit "View Report" %>
-<% end %>
-
-<hr>
-
-<h2>Daily Summary</h2>
-
-<p>
-  <strong>Report Date:</strong>
-  <%= @selected_date.strftime("%d %B %Y") %>
-</p>
-
-<p>
-  <strong>Total Orders:</strong>
-  <%= @total_orders %>
-</p>
-
-<p>
-  <strong>Total Recorded Revenue:</strong>
-  <%= number_with_precision(@total_revenue, precision: 2) %>
-</p>
-
-<h2>Orders by Status</h2>
-
-<table>
-  <thead>
-    <tr>
-      <th>Status</th>
-      <th>Total Orders</th>
-    </tr>
-  </thead>
-
-  <tbody>
-    <% Order::STATUS_TRANSITIONS.keys.each do |status| %>
-      <tr>
-        <td><%= status.humanize %></td>
-        <td><%= @orders_by_status.fetch(status, 0) %></td>
-      </tr>
+<div class="detail-stack">
+  <div class="card detail-panel report-filter">
+    <%= form_with url: reports_path, method: :get, class: "filter-form" do |form| %>
+      <div class="field">
+        <%= form.label :date, "Select Date", class: "field-label" %>
+        <%= form.date_field :date, value: @selected_date, class: "field-input" %>
+      </div>
+      <%= form.submit "View Report", class: "btn btn-primary" %>
     <% end %>
-  </tbody>
-</table>
+    <p class="field-hint">Reporting time zone: <%= Time.zone.name %></p>
+  </div>
 
-<p>Reporting time zone: <%= Time.zone.name %></p>
+  <section class="detail-stack">
+    <div>
+      <h2 class="section-heading">Daily Summary</h2>
+      <time class="field-hint" datetime="<%= @selected_date.iso8601 %>"><%= @selected_date.strftime("%d %B %Y") %></time>
+    </div>
+    <div class="report-metrics">
+      <div class="card detail-panel">
+        <p class="report-metric"><span>Total Orders:</span> <strong><%= @total_orders %></strong></p>
+      </div>
+      <div class="card detail-panel">
+        <p class="report-metric"><span>Total Recorded Revenue:</span> <strong><%= number_with_precision(@total_revenue, precision: 2) %></strong></p>
+      </div>
+    </div>
+  </section>
 
-<%= link_to "Back to Dashboard", dashboard_path %>
+  <section class="table-card">
+    <h2 class="panel-heading">Orders by Status</h2>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Status</th>
+            <th scope="col" class="cell-numeric">Total Orders</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% Order::STATUS_TRANSITIONS.keys.each do |status| %>
+            <tr>
+              <td><span class="badge <%= status_badge_class(status) %>"><%= status.humanize %></span></td>
+              <td class="cell-numeric"><%= @orders_by_status.fetch(status, 0) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>

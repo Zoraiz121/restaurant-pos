@@ -1,5 +1,13 @@
-<h1>Edit Menu Category</h1>
+<% content_for :title, "Edit Menu Category — Restaurant Ops" %>
 
-<%= render "form", menu_category: @menu_category %>
+<div class="page-header">
+  <div>
+    <h1 class="page-header__title">Edit Menu Category</h1>
+    <p class="page-header__subtitle"><%= current_user.restaurant.name %></p>
+  </div>
+  <%= link_to "Back to Menu Categories", menu_categories_path, class: "btn btn-ghost" %>
+</div>
 
-<%= link_to "Back to Menu Categories", menu_categories_path %>
+<div class="card detail-panel detail-panel--form">
+  <%= render "form", menu_category: @menu_category %>
+</div>
